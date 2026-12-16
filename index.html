@@ -530,6 +530,7 @@ body.daylight .lum{background:var(--deep);box-shadow:0 0 8px rgba(93,97,148,.6)}
     <div class="set"><div><b>AI processing</b><p>Off by default. When on, tapping Interpret or Clean up text on a dream sends that dream's text to the AI for a reading. Nothing is sent otherwise, and dream content is never used for training.</p></div><button class="sw" id="p-ai" role="switch" aria-checked="false" aria-label="Allow AI processing"></button></div>
     <div class="set"><div><b>Audio retention</b><p>Transcripts only. Audio is not recorded or stored in this version.</p></div></div>
     <div class="set"><div><b>Export</b><p>Everything you've recorded, including original transcriptions.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-json">JSON</button><button class="btn" id="x-md">Text</button></div></div>
+    <div class="set"><div><b>Import backup</b><p>Load a DREAMRITE JSON export back in, for example after switching devices or accounts. Dreams you already have are skipped.</p></div><button class="btn" id="x-imp">Import</button><input type="file" accept=".json,application/json" hidden id="x-file"></div>
     <div class="set"><div><b>Delete all dreams</b><p>Permanently removes every entry. This can't be undone — export first.</p></div><button class="btn warn" id="p-del">Delete all</button></div>
    </div>
   </div>
@@ -1265,9 +1266,24 @@ function exportData(kind){
  if(!C){try{const u=URL.createObjectURL(new Blob([data],{type:kind==='json'?'application/json':'text/markdown'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Saved '+name+' to your downloads');return}catch(e){}}
  showCopy(data);
 }
+async function importData(f){
+ if(f.size>25e6){toast('That file is too big to be a DREAMRITE backup.');return}
+ let j;try{j=JSON.parse(await f.text())}catch(e){toast('That file isn’t a DREAMRITE backup (not readable JSON).');return}
+ const list=j&&j.app==='DREAMRITE'&&Array.isArray(j.dreams)?j.dreams:Array.isArray(j)?j:null;
+ if(!list){toast('That file isn’t a DREAMRITE backup.');return}
+ let added=0,skipped=0,bad=0;
+ list.slice(0,5000).forEach(x=>{
+  if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[\w-]{1,80}$/.test(x.id)||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.dreamDate||''))||typeof (x.original??'')!=='string'||x.example){bad++;return}
+  if(dreams.has(x.id)){skipped++;return}
+  const d=norm(JSON.parse(JSON.stringify(x)));d.recordedAt=d.recordedAt||new Date().toISOString();save(d,true);added++});
+ renderAll();
+ toast(added?'Imported '+added+' dream'+(added===1?'':'s')+(skipped?' · '+skipped+' already here':'')+(bad?' · '+bad+' unreadable':''):skipped?'Nothing new — you already have all '+skipped+' of these dreams.':'No dreams found in that file.');
+}
 function showCopy(data){const m=$('#modal');m.innerHTML='<div class="card"><div class="sh"><h3 class="st">Your export</h3><button class="btn" id="m-x">Close</button></div><textarea class="in" readonly id="m-t"></textarea><div class="actions"><span class="note" style="margin:0">Copy and keep it somewhere safe.</span><button class="btn solid" id="m-c">Copy <i>'+IC.plus+'</i></button></div></div>';
  $('#m-t').value=data;m.hidden=false;$('#m-x').onclick=()=>m.hidden=true;$('#m-c').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('Copied'),()=>{$('#m-t').select();toast('Select all and copy')})}
-$('#x-json').addEventListener('click',()=>exportData('json'));$('#x-md').addEventListener('click',()=>exportData('md'));
+$('#x-json').addEventListener('click',()=>exportData('json'));
+$('#x-imp').addEventListener('click',()=>$('#x-file').click());
+$('#x-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importData(f)});$('#x-md').addEventListener('click',()=>exportData('md'));
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.hidden=true});
 
 /* ---------- cleanup: sample dreams are never kept ---------- */
