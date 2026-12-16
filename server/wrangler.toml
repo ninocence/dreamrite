@@ -4,12 +4,17 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGINS = "https://ninocence.github.io,http://127.0.0.1:8080"
-TEXT_MODEL = "deepseek/deepseek-v4-flash"
+TEXT_MODEL = "deepseek/deepseek-v4.1-flash"
 TEXT_PER_DAY = "60"
 IMAGES_PER_DAY = "10"
+VOICE_PER_DAY = "240"   # 25-second pieces, so about 100 minutes a day
 
 # Daily counters. Create with: npx wrangler kv namespace create LIMITS
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "LIMITS"
 id = "REPLACE_WITH_KV_ID"
+
+# Cloudflare Whisper, used for voice when no DEEPSEEK_KEY secret is set.
+[ai]
+binding = "AI"

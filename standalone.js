@@ -83,6 +83,9 @@
     },
   };
   if (!window.DR_AI) return;
+  // Server voice input (DeepSeek or Whisper) instead of the browser's own.
+  const sd = window.serverDict && window.serverDict(API, () => invite(true));
+  if (sd && typeof window.initDict === 'function') window.initDict(sd);
   window.DR_AI.models.splice(0, window.DR_AI.models.length, ['z-image-turbo', 'Quality (Z-Image)', 1], ['flux-schnell', 'Fast (FLUX)', 1]);
   window.DR_AI.set(smp, mcp);
 })();

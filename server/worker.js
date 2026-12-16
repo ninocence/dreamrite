@@ -5,6 +5,8 @@
 // Secrets (set with `npx wrangler secret put NAME`):
 //   FAL_KEY       your fal.ai API key
 //   INVITE_CODES  comma-separated codes, e.g. "luna-7k2,orbit-91x"
+//   DEEPSEEK_KEY  optional: DeepSeek API key for voice transcription.
+//                 Without it, voice uses Cloudflare's Whisper (the AI binding).
 // Settings (in wrangler.toml [vars]): ALLOWED_ORIGINS, TEXT_MODEL,
 //   TEXT_PER_DAY, IMAGES_PER_DAY.
 // Storage: KV namespace bound as LIMITS (daily counters only — no dream text).
@@ -35,10 +37,10 @@ export default {
     const codes = (env.INVITE_CODES || '').split(',').map(s => s.trim()).filter(Boolean);
     const code = (req.headers.get('X-Invite') || '').trim();
     if (!code || !codes.includes(code)) return json({ error: 'bad_invite', message: 'That invite code isn’t valid.' }, 401);
-    if (!env.FAL_KEY) return json({ error: 'not_configured', message: 'The AI server has no fal key yet.' }, 503);
+    if (!env.FAL_KEY && url.pathname !== '/transcribe') return json({ error: 'not_configured', message: 'The AI server has no fal key yet.' }, 503);
 
     const day = new Date().toISOString().slice(0, 10);
-    const limits = { text: +env.TEXT_PER_DAY || 60, image: +env.IMAGES_PER_DAY || 10 };
+    const limits = { text: +env.TEXT_PER_DAY || 60, image: +env.IMAGES_PER_DAY || 10, voice: +env.VOICE_PER_DAY || 240 };
     const key = kind => `${day}:${kind}:${code}`;
     const used = async kind => env.LIMITS ? +(await env.LIMITS.get(key(kind)) || 0) : 0;
     const bump = async kind => { if (env.LIMITS) await env.LIMITS.put(key(kind), String((await used(kind)) + 1), { expirationTtl: 60 * 60 * 48 }); };
@@ -48,6 +50,35 @@ export default {
         return json({ ok: true, textLeft: limits.text - await used('text'), imagesLeft: limits.image - await used('image'), textModel: env.TEXT_MODEL });
       }
       if (req.method !== 'POST') return json({ error: 'not_found' }, 404);
+
+      // Voice: one short audio piece (≤ ~2 min, ≤ 8 MB) in, text out. Audio is not stored.
+      if (url.pathname === '/transcribe') {
+        if (await used('voice') >= limits.voice) return json({ error: 'limit', message: 'Daily voice limit reached. Try again tomorrow.' }, 429);
+        const audio = await req.arrayBuffer();
+        if (!audio.byteLength) return json({ error: 'empty_audio' }, 400);
+        if (audio.byteLength > 8 * 1024 * 1024) return json({ error: 'too_big', message: 'That recording piece is too long.' }, 413);
+        const type = req.headers.get('Content-Type') || 'audio/wav';
+        let text = '';
+        if (env.DEEPSEEK_KEY) {
+          const form = new FormData();
+          form.append('file', new Blob([audio], { type }), type.includes('wav') ? 'speech.wav' : type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+          const r = await fetch('https://api.deepseek.com/v1/tools/asr', { method: 'POST', headers: { Authorization: 'Bearer ' + env.DEEPSEEK_KEY }, body: form });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) return json({ error: 'upstream', message: 'Voice transcription didn’t answer (' + r.status + ').' }, 502);
+          text = d.text || '';
+        } else if (env.AI) {
+          const bytes = new Uint8Array(audio); let bin = '';
+          for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          const d = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: btoa(bin) });
+          text = (d && d.text) || '';
+        } else {
+          return json({ error: 'not_configured', message: 'Voice isn’t set up on the AI server yet.' }, 503);
+        }
+        await bump('voice');
+        return json({ text: text.trim() });
+      }
+
+      if (!env.FAL_KEY) return json({ error: 'not_configured', message: 'The AI server has no fal key yet.' }, 503);
       const body = await req.json().catch(() => ({}));
       const prompt = typeof body.prompt === 'string' ? body.prompt.slice(0, MAX_PROMPT) : '';
       if (!prompt.trim()) return json({ error: 'empty_prompt' }, 400);
@@ -58,7 +89,7 @@ export default {
           method: 'POST',
           headers: { Authorization: 'Key ' + env.FAL_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: env.TEXT_MODEL || 'deepseek/deepseek-v4-flash',
+            model: env.TEXT_MODEL || 'deepseek/deepseek-v4.1-flash',
             max_tokens: 2000,
             messages: [
               { role: 'system', content: 'You help people with their private dream journal. Follow the instructions exactly.' + (body.json ? ' Reply with only valid JSON, no code fences.' : '') },
