@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DREAMRITE · Admin</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<style>
+:root{--ink:#f2f1f8;--mute:#b9b7d0;--faint:#9997b6;--line:rgba(172,169,200,.2);--lav:#aca9c8;--deep:#5d6194}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);
+ background:radial-gradient(1200px 600px at 80% -10%,rgba(93,97,148,.35),transparent 60%),#07070d}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.logo{font:500 18px Unbounded,sans-serif;letter-spacing:.2em;color:var(--ink);text-decoration:none}
+.tag{font-size:12px;color:var(--faint);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-left:10px;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(172,169,200,.1);color:var(--ink);text-decoration:none;font:500 14px Inter,sans-serif;cursor:pointer}
+h1{font:500 28px/1.15 Unbounded,sans-serif;margin:0 0 6px}
+h2{font:500 16px Unbounded,sans-serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px}
+.banner{border:1px solid rgba(168,220,255,.35);background:rgba(168,220,255,.07);border-radius:20px;padding:14px 18px;margin-bottom:22px;color:#d9eefc;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi,.card{background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:24px;padding:18px}
+.kpi b{display:block;font:500 30px Unbounded,sans-serif}
+.kpi span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--faint);font-weight:500;font-size:12.5px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:linear-gradient(90deg,#8888b3,#aca9c8)}
+.empty{color:var(--faint);font-size:14px;padding:8px 0}
+.soon{opacity:.75}
+.soon h2::after{content:" · needs a database";font:400 12px Inter,sans-serif;color:var(--faint)}
+.deny{max-width:460px;margin:18vh auto;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+ const app=document.getElementById('app');
+ const S=window.DR_SESSION;
+ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(!S)return; // sign-in screen is shown by auth.js
+ if(!window.DR_IS_ADMIN){
+  app.innerHTML='<div class="deny"><h1>Admins only</h1><p class="sub">This page is for the DREAMRITE team.</p><a class="btn" href="./">Back to your journal</a></div>';return}
+
+ // Read every journal space in this browser. Counts only: dream text is never shown here.
+ const accounts=JSON.parse(localStorage.getItem('dr.accounts')||'{}');
+ const spaces={};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const m=k.match(/^(u:[^:]+|guest):(.*)$/);if(!m)continue;(spaces[m[1]]=spaces[m[1]]||{})[m[2]]=k}
+ function dreamsOf(ns){const keys=spaces[ns]||{};let list=[];for(const sub in keys){try{const v=JSON.parse(localStorage.getItem(keys[sub]));if(Array.isArray(v)&&v.length&&v[0]&&('original' in v[0]||'recordedAt' in v[0]))list=list.concat(v);else if(v&&typeof v==='object'&&!Array.isArray(v)){const vals=Object.values(v);if(vals.length&&vals[0]&&('original' in vals[0]))list=list.concat(vals)}}catch(e){}}return list}
+ const rows=Object.keys(spaces).map(ns=>{const id=ns==='guest'?'guest':ns.slice(2);const a=accounts[id]||{};const ds=dreamsOf(ns);
+  return {ns,name:ns==='guest'?'Guest (no account)':(a.name||'Unknown'),email:a.email||'',first:a.first,last:a.last,visits:a.visits||0,dreams:ds}});
+ const all=rows.flatMap(r=>r.dreams);
+ const count=(f)=>all.filter(f).length;
+ const voice=count(d=>d.source==='voice'||d.source==='spoken'),typed=count(d=>d.source==='typed');
+ const lucid=count(d=>(d.lucidity||0)>=2);
+ const withImg=count(d=>Array.isArray(d.images)&&d.images.length),imgs=all.reduce((n,d)=>n+((d.images||[]).length),0);
+ const proof=count(d=>!!d.edited),interp=count(d=>!!d.interpretation),scenes=count(d=>Array.isArray(d.scenes)&&d.scenes.length);
+ const types={};all.forEach(d=>{if(d.type)types[d.type]=(types[d.type]||0)+1});
+ const byHour=new Array(24).fill(0);all.forEach(d=>{const t=new Date(d.recordedAt||d.createdAt);if(!isNaN(t))byHour[t.getHours()]++});
+ const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'—';
+ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+ const bars=(obj)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?'<table>'+e.map(([k,v])=>'<tr><td style="width:40%">'+esc(k)+'</td><td><div class="bar" style="width:'+Math.max(4,v/mx*100)+'%"></div></td><td class="n">'+v+'</td></tr>').join('')+'</table>':'<p class="empty">No data yet.</p>'};
+ const hours={};byHour.forEach((v,h)=>{if(v)hours[(h%12||12)+(h<12?' am':' pm')]=v});
+
+ app.innerHTML=
+ '<header><div><a class="logo" href="./">DREAMRITE</a><span class="tag">Admin</span></div><a class="btn" href="./">Back to journal</a></header>'+
+ '<h1>Overview</h1><p class="sub">How people use DREAMRITE. Counts and patterns only: nobody’s dream text is shown here.</p>'+
+ '<div class="banner"><b>This browser only, for now.</b> There’s no database yet, so each person’s journal lives on their own device. These numbers cover the accounts used in this browser. Once a database is added, this page will show everyone.</div>'+
+ '<div class="kpis">'+
+  '<div class="kpi"><b>'+rows.length+'</b><span>'+(rows.length===1?'account':'accounts')+' in this browser</span></div>'+
+  '<div class="kpi"><b>'+all.length+'</b><span>'+(all.length===1?'dream':'dreams')+' recorded</span></div>'+
+  '<div class="kpi"><b>'+pct(voice,all.length)+'</b><span>spoken, not typed</span></div>'+
+  '<div class="kpi"><b>'+imgs+'</b><span>images created</span></div>'+
+ '</div>'+
+ '<div class="grid">'+
+  '<div class="card"><h2>People</h2>'+(rows.length?'<table><tr><th>Account</th><th>Joined</th><th>Last seen</th><th class="n">Visits</th><th class="n">Dreams</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.name)+(r.email?'<br><span style="color:var(--faint);font-size:12px">'+esc(r.email)+'</span>':'')+'</td><td>'+fmt(r.first)+'</td><td>'+fmt(r.last)+'</td><td class="n">'+r.visits+'</td><td class="n">'+r.dreams.length+'</td></tr>').join('')+'</table>':'<p class="empty">No accounts yet.</p>')+'</div>'+
+  '<div class="card"><h2>Feature use</h2><table>'+
+   '<tr><td>Proofread or Enhance used</td><td class="n">'+proof+'</td><td class="n">'+pct(proof,all.length)+'</td></tr>'+
+   '<tr><td>Interpreted</td><td class="n">'+interp+'</td><td class="n">'+pct(interp,all.length)+'</td></tr>'+
+   '<tr><td>Scenes extracted</td><td class="n">'+scenes+'</td><td class="n">'+pct(scenes,all.length)+'</td></tr>'+
+   '<tr><td>Visualized</td><td class="n">'+withImg+'</td><td class="n">'+pct(withImg,all.length)+'</td></tr>'+
+   '<tr><td>Lucid dreams</td><td class="n">'+lucid+'</td><td class="n">'+pct(lucid,all.length)+'</td></tr>'+
+   '<tr><td>Typed instead of spoken</td><td class="n">'+typed+'</td><td class="n">'+pct(typed,all.length)+'</td></tr>'+
+  '</table></div>'+
+  '<div class="card"><h2>Kinds of dreams</h2>'+bars(types)+'</div>'+
+  '<div class="card"><h2>When people record</h2>'+bars(hours)+'</div>'+
+  '<div class="card soon"><h2>Sign-ups over time</h2><p class="empty">Daily and weekly sign-ups across all devices, and how many come back after their first dream.</p></div>'+
+  '<div class="card soon"><h2>Image credits</h2><p class="empty">Credits spent per day and per person, with a limit per account so no one drains your balance.</p></div>'+
+  '<div class="card soon"><h2>Feedback</h2><p class="empty">Messages people send from the app’s “Send feedback” button.</p></div>'+
+  '<div class="card soon"><h2>Shared dreams</h2><p class="empty">Dreams from people who chose to share them with the DREAMRITE team. Nobody else’s.</p></div>'+
+ '</div>';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DREAMRITE — your dream journal</title>
+<meta name="description" content="A private, voice-first dream journal.">
+<meta name="claude:search" content="DREAMRITE is a private, voice-first dream journal. Tap a glass orb, speak your dream, then edit and save it to a luminous dream calendar, a searchable archive and a page per dream with people, places, emotions and lucidity. Dark, cinematic lavender-and-glass look with a daylight mode, like a futuristic personal archive or sleep diary app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#07070b;--stage:#101017;--panel:#000;--glass:rgba(230,227,241,.06);--glass2:rgba(230,227,241,.10);--line:rgba(230,227,241,.13);
+--ink:#f2f1f8;--mute:#a7a5c0;--faint:#9997b6;--lav:#aca9c8;--lav2:#8888b3;--deep:#5d6194;--ice:#a8dcff;--pill:#000;--pillink:#fff;--chip:rgba(172,169,200,.14);
+--disp:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif}
+body.daylight{color-scheme:light;--bg:#f7f5fc;--stage:#fbfaff;--glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.9);--line:rgba(136,136,179,.22);
+--ink:#2a2c52;--mute:#5d6194;--faint:#8888b3;--chip:rgba(172,169,200,.22);--pill:#fff;--pillink:#2a2c52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;min-height:100%;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+background:radial-gradient(60% 50% at 85% 0%,rgba(93,97,148,.35),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(168,220,255,.10),transparent 70%)}
+body.daylight::before{background:radial-gradient(60% 50% at 85% 0%,rgba(255,255,255,.8),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(172,169,200,.6),transparent 70%)}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--lav);opacity:.35;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-60vh)}}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 120px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 15px/1 var(--disp);letter-spacing:-.01em}
+.brand svg{width:34px;height:34px}
+.nav{display:flex;gap:4px;background:var(--glass2);border:1px solid var(--line);padding:5px;border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nav a{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;text-decoration:none;font-weight:500;font-size:15px;color:var(--mute)}
+.nav a.on{background:var(--ink);color:var(--bg)}
+.nav a svg{width:18px;height:18px;display:none}
+.me{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);text-decoration:none;font:600 15px var(--disp)}
+@media(max-width:720px){
+ .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:20;background:rgba(10,10,16,.82);border-color:rgba(230,227,241,.16)}
+ body.daylight .nav{background:rgba(255,255,255,.85)}
+ .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 12px;min-height:48px;justify-content:center}
+ .nav a svg{display:block}
+ .brand span{display:none}
+}
+
+/* home frame */
+.frame{position:relative;border-radius:36px;overflow:hidden;background:var(--stage);border:1px solid var(--line);
+ box-shadow:0 40px 120px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.02) inset}
+body.daylight .frame{background:linear-gradient(180deg,#ffffff 0%,#f4f2fb 55%,#e6e3f1 100%);box-shadow:0 30px 80px rgba(136,136,179,.22)}
+body.daylight .frame::after{background:radial-gradient(60% 55% at 50% 40%,rgba(201,198,219,.45),transparent 70%)}
+body.daylight .hero{background:linear-gradient(160deg,#e6e3f1 0%,#d6d3e8 60%,#c9c6db 100%);color:#2a2c52}
+body.daylight .hero .row{color:#5d6194}body.daylight .hero .row b,body.daylight .moon em{color:#2a2c52}
+body.daylight .moon{color:#5d6194}body.daylight .moon svg{filter:drop-shadow(0 0 4px rgba(93,97,148,.35))}
+body.daylight .word{background:linear-gradient(180deg,#5d6194 0%,#7476a8 55%,#9a98c4 100%);-webkit-background-clip:text;background-clip:text}
+body.daylight .stat{border:1px solid rgba(136,136,179,.25);box-shadow:0 8px 24px rgba(136,136,179,.18)}
+body.daylight .stat i{background:#5d6194;color:#fff}
+body.daylight .btn.dark{background:#5d6194;border-color:#5d6194}
+body.daylight .btn.solid{background:#5d6194;color:#fff;border-color:#5d6194}body.daylight .btn.solid i{background:#fff;color:#5d6194}
+body.daylight .orb .ic span{background:rgba(93,97,148,.85)}
+body.daylight .ring{border-color:rgba(136,136,179,.6)}
+body.daylight .pt{background:#fff;box-shadow:0 0 6px rgba(93,97,148,.8)}
+body.daylight .nav a.on,body.daylight .seg button.on,body.daylight .me{background:#5d6194;color:#fff}
+body.daylight .day.sel{background:#5d6194;color:#fff}
+body.daylight .pill-status{color:#5d6194}
+.frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 40%,rgba(172,169,200,.28),transparent 70%)}
+.hero{position:relative;background:var(--panel);color:#fff;border-radius:0 0 36px 36px;padding:clamp(18px,3vw,32px) clamp(18px,3vw,36px) clamp(80px,11vw,120px);z-index:1}
+.hero .row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:#c9c6db;font-size:14px}
+.hero .row b{color:#fff;font-weight:500}
+.hero .row{align-items:flex-start}
+.when{display:flex;flex-direction:column;gap:6px}
+.moon{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#aca9c8}
+.moon svg{width:18px;height:18px;flex:none;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.moon em{font-style:normal;color:#fff}
+.word{font:400 clamp(34px,9.4vw,148px)/.9 var(--disp);letter-spacing:-.045em;margin:clamp(14px,3vw,30px) 0 0;text-align:center;white-space:nowrap;
+ background:linear-gradient(180deg,#fff 0%,#fff 55%,#c9c6db 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stage{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:start;padding:0 clamp(16px,3vw,36px) clamp(20px,3vw,32px)}
+.side{padding-top:clamp(24px,5vw,60px);display:flex;flex-direction:column;gap:10px}
+.side.r{align-items:flex-end;text-align:right}
+.side p{margin:0;color:var(--mute);font-size:14px;max-width:24ch}
+.stat{display:flex;align-items:center;gap:10px;background:var(--pill);color:var(--pillink);border-radius:999px;padding:6px 6px 6px 16px;font-size:13px;line-height:1.2}
+.stat b{display:block;font:500 15px var(--disp)}
+.stat i{width:34px;height:34px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-style:normal}
+.stat i svg{width:18px;height:18px}
+.center{display:flex;flex-direction:column;align-items:center;margin-top:clamp(-120px,-10vw,-70px)}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.r{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;padding-top:6px;order:3}}
+
+/* orb */
+.orbbox{position:relative;width:clamp(180px,48vw,270px);aspect-ratio:1;display:grid;place-items:center}
+.ring{position:absolute;left:-28%;right:-28%;top:38%;height:30%;border-radius:50%;border:2px solid rgba(230,227,241,.55);transform:rotate(-12deg);
+ box-shadow:0 0 18px rgba(168,220,255,.25),inset 0 0 14px rgba(255,255,255,.25)}
+.ring.back{clip-path:inset(0 0 50% 0);opacity:.55}
+.ring.front{clip-path:inset(50% 0 0 0);z-index:3;pointer-events:none}
+.orb{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;border:0;padding:0;
+ background:
+ radial-gradient(circle at 31% 24%,rgba(255,255,255,.95) 0 5%,rgba(255,255,255,0) 20%),
+ radial-gradient(circle at 72% 80%,rgba(168,220,255,.65),transparent 42%),
+ radial-gradient(circle at 18% 75%,rgba(240,196,255,.55),transparent 38%),
+ radial-gradient(circle at 80% 22%,rgba(196,255,236,.35),transparent 30%),
+ radial-gradient(circle at 50% 50%,rgba(201,198,219,.18) 35%,rgba(136,136,179,.6) 72%,rgba(255,255,255,.9) 99%);
+ box-shadow:inset -22px -30px 60px rgba(93,97,148,.55),inset 16px 20px 44px rgba(255,255,255,.55),0 30px 80px rgba(93,97,148,.5),0 0 0 1px rgba(255,255,255,.25);
+ transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.orb:hover{transform:scale(1.025)}
+.orb:active{transform:scale(.97)}
+.orb .ic{position:absolute;inset:0;display:grid;place-items:center}
+.orb .ic span{width:66px;height:66px;border-radius:50%;background:rgba(0,0,0,.82);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.orb .ic svg{width:28px;height:28px}
+.ripple{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(168,220,255,.6);opacity:0;pointer-events:none}
+.live .ripple{animation:ripple 2.4s ease-out infinite}.live .ripple:nth-child(2){animation-delay:.8s}.live .ripple:nth-child(3){animation-delay:1.6s}
+@keyframes ripple{from{transform:scale(1);opacity:.7}to{transform:scale(1.55);opacity:0}}
+.live .orb{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.live .orb .ic span{background:#fff;color:#000}
+.pt{position:absolute;left:0;top:0;border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);pointer-events:none;will-change:transform,opacity}
+.status{margin-top:22px;text-align:center}
+.status h2{margin:0;font:400 clamp(20px,2.6vw,26px)/1.15 var(--disp);letter-spacing:-.02em}
+.status p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.timer{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b8b;margin-right:8px;vertical-align:middle;box-shadow:0 0 12px #ff6b8b;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);font-weight:500;font-size:15px;text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn svg{width:18px;height:18px}
+.btn:hover{border-color:var(--lav2)}
+.btn.solid{background:#fff;color:#000;border-color:#fff;padding:4px 4px 4px 20px}
+.btn.solid i{width:36px;height:36px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center}
+.btn.dark{background:#000;color:#fff;border-color:#000}
+.btn.ghost{background:none;border-color:transparent;color:var(--mute)}
+.btn.warn{color:#ff8aa5}
+.btn.armed{background:#ff6b8b;color:#000;border-color:#ff6b8b}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 6px}
+
+/* compose */
+.compose{position:relative;z-index:2;margin:6px clamp(16px,3vw,36px) clamp(16px,3vw,32px);padding:clamp(16px,2.4vw,26px);border-radius:28px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.live-text{font-size:18px;line-height:1.65;max-height:320px;overflow:auto;white-space:pre-wrap}
+.live-text .frag{margin:0 0 12px;padding-left:14px;border-left:2px solid var(--lav2)}
+.live-text .frag small{display:block;color:var(--faint);font-size:13px}
+.live-text .partial{color:var(--faint)}
+.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}
+input.in,select.in,textarea.in{width:100%;min-height:46px;padding:11px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:16px;color:var(--ink)}
+body.daylight input.in,body.daylight select.in,body.daylight textarea.in{background:rgba(255,255,255,.7)}
+textarea.in{min-height:180px;line-height:1.65;resize:vertical;transition:min-height .3s}
+textarea.in.short{min-height:76px;font-size:17px}
+.hint{font-size:13px;color:var(--faint);margin:6px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px}
+.actions div{display:flex;flex-wrap:wrap;gap:8px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:20px;background:rgba(168,220,255,.1);border:1px solid rgba(168,220,255,.3);margin-bottom:14px;font-size:15px}
+
+/* sections */
+h1.vt{font:400 clamp(32px,5vw,52px)/1.05 var(--disp);letter-spacing:-.035em;margin:10px 0 6px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:65ch}
+h3.st{font:500 18px/1.2 var(--disp);letter-spacing:-.01em;margin:0}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:22px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2.2vw,24px);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+
+/* dream cards */
+.dl{display:flex;flex-direction:column;gap:10px}
+.dc{display:block;text-decoration:none;padding:16px 18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.dc:hover{border-color:var(--lav2);transform:translateY(-1px)}
+.dc .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dc b{font:500 17px/1.25 var(--disp);letter-spacing:-.015em}
+.dc time{color:var(--faint);font-size:13px;white-space:nowrap}
+.dc p{margin:6px 0 0;color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dc mark{background:rgba(168,220,255,.25);color:inherit;border-radius:4px;padding:0 2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink);border:1px solid transparent;line-height:1.3}
+.chip.l{border-color:rgba(168,220,255,.45);color:var(--ice)}
+body.daylight .chip.l{color:#2f5f8c}
+.chip.ex{background:none;border-color:var(--line);color:var(--faint)}
+.chip button{border:0;background:none;padding:0 0 0 2px;color:var(--faint);font-size:15px;line-height:1;min-height:20px}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+.empty b{display:block;font:400 22px/1.2 var(--disp);color:var(--ink);margin-bottom:8px;letter-spacing:-.02em}
+
+/* calendar */
+.calhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calhead .mo{font:400 clamp(26px,4vw,40px)/1 var(--disp);letter-spacing:-.035em;margin:0}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--glass2);border:1px solid var(--line)}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:999px;color:var(--mute);font-weight:500;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.icb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);display:grid;place-items:center}
+.icb svg{width:18px;height:18px}
+.calnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.month .wd{font-size:12px;color:var(--faint);text-align:center;padding-bottom:4px}
+.day{position:relative;aspect-ratio:1/1;min-height:44px;border-radius:18px;border:1px solid var(--line);background:var(--glass);padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;color:var(--mute);font-size:14px;overflow:hidden}
+.day.out{opacity:.3}
+.day.has{color:var(--ink);background:radial-gradient(circle at 50% 120%,rgba(168,220,255,calc(.08 + var(--i)*.12)),transparent 70%),var(--glass);border-color:rgba(168,220,255,calc(.15 + var(--i)*.15))}
+.day.today{border-color:var(--ink)}
+.day.sel{background:var(--ink);color:var(--bg)}
+.day.sel .lum{background:var(--bg);box-shadow:none}
+.lums{display:flex;gap:4px;flex-wrap:wrap}
+.lum{width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice),0 0 3px #fff}
+body.daylight .lum{background:var(--deep);box-shadow:0 0 8px rgba(93,97,148,.6)}
+.month.mini{gap:4px}.month.mini .day{border-radius:12px;padding:5px;font-size:12px;min-height:34px}.month.mini .lum{width:5px;height:5px}
+@media(max-width:600px){.day{border-radius:12px;padding:5px;font-size:12px}.lum{width:5px;height:5px}}
+.calbody{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.calbody{grid-template-columns:minmax(0,1fr)}}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.week .col{border-radius:20px;border:1px solid var(--line);background:var(--glass);padding:10px;min-height:220px;display:flex;flex-direction:column;gap:8px}
+.week .col.today{border-color:var(--ink)}
+.week .col h4{margin:0;font:500 14px var(--disp);display:flex;justify-content:space-between;color:var(--mute)}
+.week .col h4 b{color:var(--ink)}
+.week .mini-dc{display:block;text-decoration:none;font-size:14px;line-height:1.3;padding:8px 10px;border-radius:14px;background:var(--chip)}
+.week .add{margin-top:auto;border:1px dashed var(--line);background:none;border-radius:14px;min-height:40px;color:var(--faint)}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.week .col{min-height:0}}
+.tl{position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--ice),var(--lav2),transparent)}
+.tl h4{font:500 15px var(--disp);color:var(--mute);margin:22px 0 10px}
+.tl .it{position:relative;margin-bottom:10px}
+.tl .it::before{content:"";position:absolute;left:-24px;top:22px;width:9px;height:9px;border-radius:50%;background:var(--ice);box-shadow:0 0 12px var(--ice)}
+
+/* archive */
+.search{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 18px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);margin-bottom:12px}
+.search svg{width:20px;height:20px;flex:none;color:var(--mute)}
+.search input{flex:1;border:0;background:none;min-height:46px;font-size:17px;outline:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters select{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);padding:0 14px;font-size:15px;max-width:100%}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.sugg button{border:1px solid var(--line);background:none;border-radius:999px;min-height:36px;padding:0 12px;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--faint);margin:4px 0 12px}
+
+/* detail */
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--mute);min-height:44px}
+.back svg{width:18px;height:18px}
+.titlein{width:100%;border:0;background:none;font:400 clamp(30px,4.6vw,50px)/1.08 var(--disp);letter-spacing:-.035em;padding:4px 0;border-bottom:1px solid transparent}
+.titlein:focus{outline:none;border-bottom-color:var(--line)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 18px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.orig{white-space:pre-wrap;font-size:17px;line-height:1.7}
+.orig .fr{padding:0 0 14px 14px;border-left:2px solid var(--line);margin:0 0 14px}
+.orig .fr small{display:block;color:var(--faint);font-size:13px;margin-bottom:2px}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--faint)}
+.lock svg{width:14px;height:14px}
+.mcat{margin-bottom:16px}
+.mcat h4{margin:0 0 6px;font:500 14px var(--body);color:var(--mute)}
+.mcat input{min-height:40px;margin-top:8px;border-radius:999px;padding:6px 14px;font-size:16px}
+.lucid{display:flex;flex-wrap:wrap;gap:6px}
+.lucid button{flex:1 1 auto;min-height:40px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font-size:14px;padding:0 10px}
+.lucid button.on{background:var(--ice);color:#000;border-color:var(--ice)}
+.stack-gap>*+*{margin-top:18px}
+
+/* patterns */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.bar{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0;min-height:44px}
+.bar .t{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.bar .t span{color:var(--faint);font-size:13px}
+.bar .tr{height:8px;border-radius:99px;background:var(--chip);margin-top:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--lav2),var(--ice))}
+.interp h4{margin:14px 0 4px;font:500 14px var(--body);color:var(--mute)}
+.interp p{margin:0 0 6px}
+.interp .ess{font:400 20px/1.35 var(--disp);letter-spacing:-.015em;margin:0 0 6px}
+.interp ul{margin:0;padding-left:18px}.interp li{margin:4px 0}
+.interp li b{font-weight:600}
+.sym{padding:10px 0;border-top:1px solid var(--line)}.sym:first-of-type{border-top:0}
+.sym .t{display:flex;justify-content:space-between;gap:8px}.sym .t b{font-weight:600}.sym .t span{color:var(--faint);font-size:13px;white-space:nowrap}
+.sym p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.big{font:400 clamp(40px,6vw,64px)/1 var(--disp);letter-spacing:-.04em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpis .card p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--faint)}
+.cols i{display:block;width:100%;max-width:46px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,var(--ice),var(--deep));min-height:3px}
+
+/* profile */
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set div p{margin:2px 0 0;color:var(--faint);font-size:14px;max-width:52ch}
+.set b{font-weight:500}
+.sw{position:relative;width:56px;height:32px;border-radius:99px;border:1px solid var(--line);background:var(--chip);padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mute);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ice)}.sw[aria-checked=true]::after{transform:translateX(24px);background:#000}
+.pill-status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.pill-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice)}
+.pill-status.loc::before{background:#ffcf7a;box-shadow:0 0 10px #ffcf7a}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal .card{width:min(640px,100%);background:var(--stage)}
+.modal textarea{min-height:260px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:#fff;color:#000;border-radius:999px;padding:10px 12px 10px 20px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:15px;max-width:calc(100% - 32px)}
+.toast a{background:#000;color:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;white-space:nowrap}
+.foot{margin-top:40px;color:var(--faint);font-size:13px;text-align:center}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.dreamtext{min-height:0;resize:none;overflow:hidden;line-height:1.65;font-size:15px}
+.dreamtext[readonly]{background:transparent;border-color:transparent;padding-left:0;padding-right:0;cursor:default;box-shadow:none}
+.dreamtext.editing{min-height:200px}
+.enh{margin-top:18px;padding-top:14px;border-top:1px solid var(--line,rgba(172,169,200,.18))}
+.enh .chips .btn{font-size:13px}
+.enh .btn:disabled{opacity:.5}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vis{margin:0;letter-spacing:normal;font-family:Inter,-apple-system,system-ui,sans-serif;border-radius:16px;overflow:hidden;background:var(--glass2);border:1px solid var(--line)}
+.vis img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.vis .vwait{aspect-ratio:4/3;display:grid;place-items:center;font-size:13px;opacity:.75;background:linear-gradient(135deg,rgba(172,169,200,.18),rgba(93,97,148,.18))}
+.vis figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;font-size:12px}
+.vis figcaption button{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;font-size:16px}
+.vgrid.big{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.vgrid.big .vis img,.vgrid.big .vwait{aspect-ratio:1/1}
+.vis figcaption a{text-decoration:none;opacity:.7;font-size:15px}
+.vis figcaption b{font-weight:600}
+.vpick{display:grid;gap:6px}
+.vpick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;border:1px solid var(--line);cursor:pointer;font-size:14px}
+.vpick label span{display:grid;gap:2px}.vpick b{font-weight:600}
+.vpick input{margin-top:3px;accent-color:#8888b3}
+.vt-btn{all:unset;display:block;cursor:zoom-in;width:100%}
+.vt-btn:focus-visible{outline:2px solid #aca9c8;outline-offset:-2px}
+.vbring{display:flex;flex-direction:column;gap:8px;padding:12px;text-align:center}
+.vbring .btn{font-size:12px;min-height:34px;padding:0 12px;justify-content:center}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(8,8,18,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;padding:16px;color:#e6e3f1}
+.lb[hidden]{display:none}
+.lb-in{width:min(1200px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px}
+.lb-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.85}
+.lb-stage{position:relative;display:grid;place-items:center;min-height:0}
+.lb-stage img{max-width:100%;max-height:68vh;border-radius:18px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(230,227,241,.25);background:rgba(20,20,36,.6);color:#fff;font-size:28px;cursor:pointer}
+.lb-nav:disabled{opacity:.2;cursor:default}#lb-prev{left:8px}#lb-next{right:8px}
+.lb-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lb .note{color:#aca9c8}.lb .st{color:#fff}
+.lb-p summary{cursor:pointer;font-size:13px;color:#aca9c8}.lb-p p{font-size:13px;color:#c9c6db;margin:6px 0 0}
+.vstyles .btn{font-size:13px;min-height:38px}
+.vstyles .btn.on{background:#5d6194;color:#fff;border-color:#5d6194}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.ch{display:grid;gap:8px;padding:10px;border-radius:18px;border:1px solid var(--line);background:var(--glass2)}
+.ch-ph{aspect-ratio:1/1;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,rgba(172,169,200,.25),rgba(93,97,148,.25));font:600 34px Unbounded,sans-serif}
+.ch-ph img{width:100%;height:100%;object-fit:cover}
+.ch .in{min-height:40px;font-size:15px}.ch-st{margin:0;font-size:12px}
+.ch-act{display:flex;gap:6px}.ch-act .btn{font-size:12px;min-height:36px;padding:0 12px}
+.chars{margin-bottom:8px}
+.vchar img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.vchar.on{background:#5d6194;color:#fff;border-color:#5d6194}.vchar:disabled{opacity:.45}
+.btn.sm{min-height:34px;padding:0 12px;font-size:12.5px}
+.lact{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.actions.tx{align-items:flex-start}
+.lt .ltx{white-space:pre-wrap}.lt textarea{width:100%;margin-top:6px;min-height:90px}
+.lorig{margin-top:8px;display:grid;gap:6px;justify-items:start}
+.cast .chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cast .vchar img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.scard{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--glass2)}
+.scard small{font-size:12px;color:var(--mute)}.scard b{font-weight:600;font-size:14px}
+.scard p{margin:0 0 6px;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.scard .btn{align-self:flex-start}.scard.whole{background:linear-gradient(135deg,rgba(172,169,200,.18),rgba(93,97,148,.18))}
+.cast{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:inherit;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.rph{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(172,169,200,.25);font-size:15px;flex:none}
+.rph img{width:100%;height:100%;object-fit:cover}.place .rph{border-radius:9px}
+.chip.tref{cursor:pointer}.chip .dot{width:18px;height:18px;border-radius:50%;object-fit:cover;margin-right:4px;vertical-align:-4px}
+.mdl{position:fixed;inset:0;z-index:90;background:rgba(8,8,18,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
+.mdl[hidden]{display:none}
+.mdl-in{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--stage);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.mdl-x{position:absolute;top:10px;right:10px}
+.st.sm{font-size:14px;margin:14px 0 8px}
+.refbox{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:start;margin:14px 0}
+@media(max-width:480px){.refbox{grid-template-columns:1fr}}
+.rbig{width:140px;height:140px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,rgba(172,169,200,.3),rgba(93,97,148,.3));cursor:pointer;font-size:28px;text-align:center}
+.rbig.place{border-radius:22px}.rbig img{width:100%;height:100%;object-fit:cover}.rbig small{display:block;font-size:12px;margin-top:4px}
+.refside{display:grid;gap:10px;justify-items:start}.refside label.f{width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;font-size:13px;color:var(--mute)}
+.seg button.on{background:#5d6194;color:#fff}
+.rgroup{margin-top:14px}.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:8px}
+.ritem{all:unset;cursor:pointer;display:grid;justify-items:center;gap:4px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);text-align:center}
+.ritem .rph{width:64px;height:64px;font-size:22px}.ritem b{font-size:13px;font-weight:600}.ritem small{font-size:11px;color:var(--mute)}
+.ritem:focus-visible,.rchip:focus-visible{outline:2px solid #aca9c8}
+.vis .vfail{display:flex;align-items:center;justify-content:center;opacity:.9;flex-direction:column;gap:8px;text-align:center;padding:10px}.vfail small{font-size:11.5px;line-height:1.35;display:block;margin-top:4px}
+.vbring small{font-size:11.5px;line-height:1.35;display:block;margin-top:4px}
+</style>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="voice.js"></script>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="wrap">
+ <header class="top">
+  <a class="brand" href="#home" aria-label="DREAMRITE home">
+   <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#aca9c8"/></linearGradient></defs><circle cx="20" cy="20" r="19" fill="#000" stroke="rgba(230,227,241,.3)"/><path d="M24.5 9.5a11 11 0 1 0 6 18.5 9 9 0 1 1-6-18.5z" fill="url(#lg)"/><circle cx="29" cy="12" r="2.2" fill="#a8dcff"/></svg>
+   <span>DREAMRITE</span>
+  </a>
+  <nav class="nav" aria-label="Main">
+   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Record</a>
+   <a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+   <a href="#dreams" data-v="dreams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Dreams</a>
+   <a href="#patterns" data-v="patterns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Patterns</a>
+   <a href="#visions" data-v="visions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Visions</a>
+  </nav>
+  <a class="me" href="#profile" id="me" aria-label="Profile and settings">D</a>
+ </header>
+
+ <!-- HOME -->
+ <section class="view" id="v-home">
+  <div class="frame" id="frame">
+   <div class="hero">
+    <div class="row"><div class="when"><span id="today">Today</span><span class="moon" id="moon"></span></div><span id="storeline" class="pill-status loc">Saved in this browser</span></div>
+    <p class="word" aria-hidden="true">DREAMRITE</p>
+   </div>
+   <div class="stage">
+    <div class="side">
+     <p>Speak while it's still with you. Your words are kept exactly as you said them.</p>
+    </div>
+    <div class="center" id="center">
+     <div class="orbbox">
+      <span class="ripple"></span><span class="ripple"></span><span class="ripple"></span>      <span class="ring back"></span>
+      <button class="orb" id="orb" aria-label="Start recording a dream"><span class="ic"><span id="orbic"></span></span></button>
+      <span class="ring front"></span>
+     </div>
+     <div class="status" aria-live="polite">
+      <h2 id="st">Tap to record a dream</h2>
+      <p id="st2"><span id="clock" class="timer"></span></p>
+     </div>
+     <div class="ctl" id="ctl"></div>
+    </div>
+    <div class="side r" id="pills"></div>
+   </div>
+   <div class="compose" id="compose">
+    <div class="banner" id="conn" hidden><span>This window isn’t connected to your Claude account, so dreams here are kept in this browser only. Open DREAMRITE at claude.ai while signed in to see your synced archive.</span></div>
+    <div class="banner" id="recover" hidden><span id="recovertxt">Recovered an unfinished dream.</span><button class="btn" id="recoverx">Start over</button></div>
+    <div id="livebox" hidden><div class="live-text" id="live"></div></div>
+    <div id="form">
+     <div class="fields" id="c-fields" hidden>
+      <label class="f">Title <input class="in" id="c-title" placeholder="Optional — we'll suggest one"></label>
+      <label class="f">Dream date <input class="in" id="c-date" type="date"></label>
+     </div>
+     <textarea class="in" id="c-text" aria-label="Your dream" placeholder="Type your dream here, or tap the orb and speak…"></textarea>
+     <p class="hint" id="c-hint"></p>
+     <div class="actions" id="c-actions" hidden>
+      <div><button class="btn warn" id="c-discard">Discard</button><button class="btn" id="c-more" hidden>Record more</button></div>
+      <button class="btn solid" id="c-save">Save dream <i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div class="grid2">
+   <div class="card"><div class="sh"><h3 class="st">Recent dreams</h3><a class="btn ghost" href="#dreams">Archive</a></div><div class="dl" id="recent"></div></div>
+   <div class="card"><div class="sh"><h3 class="st" id="minititle">This month</h3><a class="btn ghost" href="#calendar">Calendar</a></div><div id="mini"></div></div>
+  </div>
+ </section>
+
+ <!-- CALENDAR -->
+ <section class="view" id="v-calendar" hidden>
+  <div class="calhead">
+   <h1 class="mo" id="cal-title">Month</h1>
+   <div class="calnav">
+    <button class="icb" id="cal-prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button class="btn" id="cal-today">Today</button>
+    <button class="icb" id="cal-next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+    <input class="in" type="month" id="cal-jump" aria-label="Jump to month" style="width:auto;border-radius:999px">
+   </div>
+  </div>
+  <div class="calhead">
+   <div class="seg" role="tablist" id="cal-mode"><button data-m="month" class="on">Month</button><button data-m="week">Week</button><button data-m="timeline">Timeline</button></div>
+   <div class="filters" style="margin:0"><select id="cal-filter" aria-label="Filter by tag"></select></div>
+  </div>
+  <div id="cal-out"></div>
+ </section>
+
+ <!-- DREAMS -->
+ <section class="view" id="v-dreams" hidden>
+  <h1 class="vt">Dream archive</h1>
+  <p class="sub">Search everything you've recorded — original words and edited versions alike. Ask naturally.</p>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Find dreams with castles, elevators, or water" autocomplete="off"></label>
+  <div class="sugg" id="sugg"></div>
+  <div class="filters">
+   <select id="f-tag" aria-label="Filter by tag"></select>
+   <select id="f-month" aria-label="Filter by month"></select>
+   <select id="f-luc" aria-label="Filter by lucidity"><option value="">Any lucidity</option><option value="1">Some lucid awareness</option><option value="3">Fully lucid</option></select>
+   <select id="f-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+  </div>
+  <p class="note" id="rnote"></p>
+  <div class="dl" id="results"></div>
+ </section>
+
+ <!-- DREAM DETAIL -->
+ <section class="view" id="v-dream" hidden><div id="detail"></div></section>
+
+ <!-- PATTERNS -->
+ <section class="view" id="v-patterns" hidden>
+  <h1 class="vt">Patterns</h1>
+  <p class="sub">What keeps returning across your dreams, found in your own words. Worked out on this page — nothing here is sent to an AI.</p>
+  <div id="pat"></div>
+ </section>
+
+ <!-- VISIONS -->
+ <section class="view" id="v-visions" hidden>
+  <h1 class="vt">Visions</h1>
+  <p class="sub">Your dreams, seen. Every image you’ve created, newest first. Tap one to see it full screen.</p>
+  <div id="chars"></div>
+  <div id="vis-all"></div>
+ </section>
+
+ <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Dream image">
+  <div class="lb-in">
+   <div class="lb-top"><span id="lb-n"></span><button class="btn ghost" id="lb-close" aria-label="Close">✕</button></div>
+   <div class="lb-stage"><button class="lb-nav" id="lb-prev" aria-label="Previous image">‹</button><img id="lb-img" alt=""><button class="lb-nav" id="lb-next" aria-label="Next image">›</button></div>
+   <div class="lb-cap"><div><h3 class="st" id="lb-t"></h3><p class="note" id="lb-m" style="margin:2px 0 0"></p></div>
+    <div class="chips" style="margin:0"><a class="btn dark" id="lb-dream" href="#">Open dream</a></div></div>
+   <details class="lb-p"><summary>Prompt</summary><p id="lb-p"></p></details>
+  </div>
+ </div>
+
+ <div id="mdl" class="mdl" hidden role="dialog" aria-modal="true"><div class="mdl-in"><button class="btn ghost mdl-x" id="mdl-x" aria-label="Close">✕</button><div id="mdl-body"></div></div></div>
+
+ <!-- PROFILE -->
+ <section class="view" id="v-profile" hidden>
+  <h1 class="vt">Profile &amp; privacy</h1>
+  <p class="sub" id="acct"></p>
+  <div class="grid2" style="margin-top:0">
+   <div class="card">
+    <h3 class="st" style="margin-bottom:6px">Preferences</h3>
+    <div class="set"><div><b>Display name</b><p>Shown on your dashboard.</p></div><input class="in" id="p-name" style="max-width:240px" placeholder="Your name"></div>
+    <div class="set"><div><b>Appearance</b><p>Night is easier on just-woken eyes.</p></div><div class="seg" id="p-mode"><button data-v="night">Night</button><button data-v="day">Daylight</button></div></div>
+    <div class="set"><div><b>Date dreams by</b><p>Waking on the 27th, a dream from the night of 26–27 is filed under the morning you woke, or the night you fell asleep. Recording time is always kept separately.</p></div><div class="seg" id="p-dateby"><button data-v="wake">Morning</button><button data-v="sleep">Night before</button></div></div>
+    <div class="set"><div><b>Time zone</b><p id="p-tz"></p></div></div>
+   </div>
+   <div class="card">
+    <h3 class="st" style="margin-bottom:6px">Privacy &amp; data</h3>
+    <div class="set"><div><b>Storage</b><p id="p-store"></p></div></div>
+    <div class="set"><div><b>AI processing</b><p>Off by default. When on, tapping Interpret or Clean up text on a dream sends that dream's text to Claude for a reading. Nothing is sent otherwise, and dream content is never used for training.</p></div><button class="sw" id="p-ai" role="switch" aria-checked="false" aria-label="Allow AI processing"></button></div>
+    <div class="set"><div><b>Audio retention</b><p>Transcripts only. Audio is not recorded or stored in this version.</p></div></div>
+    <div class="set"><div><b>Export</b><p>Everything you've recorded, including original transcriptions.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-json">JSON</button><button class="btn" id="x-md">Text</button></div></div>
+    <div class="set"><div><b>Delete all dreams</b><p>Permanently removes every entry. This can't be undone — export first.</p></div><button class="btn warn" id="p-del">Delete all</button></div>
+   </div>
+  </div>
+ </section>
+
+ <p class="foot">DREAMRITE · Capture what disappears. Preserve what remains.</p>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<div id="modal" class="modal" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS=window.DR_NS||'guest:';const LS={get(k,d){try{const v=localStorage.getItem(NS+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(NS+k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseYmd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtDate=s=>parseYmd(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const fmtShort=s=>parseYmd(s).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const fmtStamp=iso=>iso?new Date(iso).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const fmtClock=iso=>new Date(iso).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CATS=[['character','People'],['location','Places'],['object','Objects'],['animal','Animals & pets'],['emotion','Emotions'],['theme','Themes'],['tag','Tags']];
+const LUC=['Not lucid','Glimmer','Aware','Fully lucid'];
+const TYPES=['','Ordinary','Vivid','Nightmare','Recurring','Lucid','Fragment','Hypnagogic','Sleep paralysis'];
+const IC={
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg>'
+};
+
+/* ---------- state ---------- */
+let settings=Object.assign({name:'',mode:'night',dateBy:'wake',ai:false},LS.get('dr.settings',{}));
+const norm=d=>{d.tags=d.tags||{};CATS.forEach(([k])=>{if(!Array.isArray(d.tags[k]))d.tags[k]=[]});d.fragments=Array.isArray(d.fragments)?d.fragments:[];d.later=Array.isArray(d.later)?d.later:[];d.lucidity=+d.lucidity||0;d.title=d.title||'';d.edited=d.edited||'';d.original=d.original||'';d.location=d.location||'';d.type=d.type||'';d.tags.tag=d.tags.tag.filter(t=>t!=='Date estimated');return d};
+let dreams=new Map((LS.get('dr.dreams',[])||[]).filter(d=>d&&!d.example).map(d=>[d.id,norm(d)]));
+let store='local', db=null, base='', DICT=null, DL=null, SMP=null;
+const C=window.claude;
+
+/* ---------- persistence ---------- */
+const chains={};
+function write(d){const snap=JSON.parse(JSON.stringify(d));chains[d.id]=(chains[d.id]||Promise.resolve()).then(()=>db.doc(base+'/'+d.id).set(snap)).catch(()=>toast('Could not sync that change. It stays on screen; try again.'))}
+function persistLocal(){LS.set('dr.dreams',[...dreams.values()])}
+function save(d,quiet){d.updatedAt=new Date().toISOString();dreams.set(d.id,d);if(store==='db')write(d);else persistLocal();if(!quiet)renderAll()}
+const timers={};
+function saveSoon(d){clearTimeout(timers[d.id]);timers[d.id]=setTimeout(()=>save(d,true),500)}
+function removeDream(id){dreams.delete(id);if(store==='db'){chains[id]=(chains[id]||Promise.resolve()).then(()=>db.doc(base+'/'+id).delete()).catch(()=>toast('Could not delete on the server.'))}else persistLocal();renderAll()}
+function setStore(){const el=$('#storeline');const syn=store==='db';el.textContent=syn?'Private · synced to your account':'Saved in this browser only';el.classList.toggle('loc',!syn);renderProfile()}
+
+function notConnected(){const b=$('#conn');if(b)b.hidden=false}
+async function connect(){
+ if(!C||!C.use){notConnected();return}
+ try{
+  const [dbn,usr]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!dbn||!usr){notConnected();return}
+  const id=await usr.id();if(!id){notConnected();return}
+  db=dbn;base='data/users/'+id;
+  let migrated=false;
+  store='db';setStore();
+  db.collection(base).onSnapshot(snap=>{
+   const m=new Map();snap.docs.forEach(s=>{const x=s.data();if(s.id==='_characters'||(x&&!x.id&&Array.isArray(x.list))){CHARS=Array.isArray(x&&x.list)?x.list:[];return}if(x&&x.id)m.set(x.id,norm(JSON.parse(JSON.stringify(x))))});
+   const gone=purgeExamples(m,true);if(gone&&!snap.metadata?.fromCache)toast('Removed '+gone+' sample dream'+(gone>1?'s':'')+' that weren’t yours');
+   if(!migrated){migrated=true;
+    // anything saved only in this browser goes up to the account once, then the account is the single source
+    dreams.forEach((d,k)=>{if(!m.has(k)){m.set(k,d);write(d)}});LS.del('dr.dreams')}
+   dreams=m;renderAll();
+  },()=>{toast('Sync is unavailable right now — changes stay on this screen.')});
+ }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const sorted=(arr,asc)=>arr.sort((a,b)=>(a.dreamDate<b.dreamDate?-1:a.dreamDate>b.dreamDate?1:(a.recordedAt<b.recordedAt?-1:1))*(asc?1:-1));
+const all=()=>sorted([...dreams.values()]);
+const byDate=()=>{const m={};dreams.forEach(d=>{(m[d.dreamDate]=m[d.dreamDate]||[]).push(d)});return m};
+const textOf=d=>(d.edited||d.original||'').trim();
+const laterText=d=>d.later.map(f=>f.text).join(' ');
+function defaultDate(){const n=new Date();return settings.dateBy==='sleep'&&n.getHours()<14?ymd(addDays(n,-1)):ymd(n)}
+function nightOf(s){const d=parseYmd(s);const a=settings.dateBy==='wake'?addDays(d,-1):d;const b=addDays(a,1);
+ return a.getMonth()===b.getMonth()?a.getDate()+'–'+b.getDate()+' '+MONTHS[b.getMonth()].slice(0,3):fmtShort(ymd(a))+' – '+fmtShort(ymd(b))}
+function autoTitle(t){const w=t.replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).filter(Boolean);
+ const fill=new Set(['um','uh','so','okay','ok','like','i','think','was','we','were','it','and','um,','well','there','then','just','a','the','had','this','dream','my','in','that']);
+ let i=0;while(i<w.length&&fill.has(w[i].toLowerCase()))i++;const s=w.slice(i,i+5).join(' ');return s?s[0].toUpperCase()+s.slice(1):'Untitled dream'}
+function arm(btn,label,fn){if(btn.dataset.armed){fn();return}const old=btn.innerHTML;btn.dataset.armed=1;btn.classList.add('armed');btn.textContent=label;setTimeout(()=>{if(!btn.isConnected)return;delete btn.dataset.armed;btn.classList.remove('armed');btn.innerHTML=old},3500)}
+let tt=null;
+function toast(msg,href,linkTxt){const t=$('#toast');t.innerHTML='<span></span>'+(href?'<a></a>':'');t.firstChild.textContent=msg;if(href){t.lastChild.href=href;t.lastChild.textContent=linkTxt||'Open'}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4200)}
+
+function card(d,terms){
+ const tx=textOf(d)||laterText(d);
+ let body=esc(tx.slice(0,220));
+ if(terms&&terms.length){const re=new RegExp('('+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  const low=tx.toLowerCase();let at=-1;terms.some(t=>{at=low.indexOf(t);return at>=0});const st=Math.max(0,at-60);
+  const sn=(st>0?'…':'')+tx.slice(st,st+220);body=sn.split(re).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('')}
+ const ch=[];if(d.lucidity)ch.push('<span class="chip l">'+esc(LUC[d.lucidity])+'</span>');
+ if(d.type)ch.push('<span class="chip">'+esc(d.type)+'</span>');
+ CATS.forEach(([k])=>d.tags[k].slice(0,2).forEach(v=>ch.length<5&&ch.push('<span class="chip">'+esc(v)+'</span>')));
+ if(d.example)ch.push('<span class="chip ex">Example</span>');
+ return '<a class="dc" href="#dream-'+esc(d.id)+'"><div class="h"><b>'+esc(d.title||'Untitled dream')+'</b><time>'+esc(fmtShort(d.dreamDate))+'</time></div><p>'+body+'</p>'+(ch.length?'<div class="chips">'+ch.join('')+'</div>':'')+'</a>';
+}
+const emptyHTML=(t,s,btn)=>'<div class="empty"><b>'+t+'</b>'+s+(btn?'<div style="margin-top:14px">'+btn+'</div>':'')+'</div>';
+
+/* ---------- month grid ---------- */
+function monthGrid(cur,sel,mini,filterFn){
+ const y=cur.getFullYear(),m=cur.getMonth();const first=new Date(y,m,1);const off=(first.getDay()+6)%7;const start=addDays(first,-off);
+ const bd=byDate();const today=ymd(new Date());let h='';
+ ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(w=>h+='<div class="wd">'+(mini?w[0]:w)+'</div>');
+ for(let i=0;i<42;i++){const d=addDays(start,i);const k=ymd(d);let list=bd[k]||[];if(filterFn)list=list.filter(filterFn);const n=list.length;
+  if(i>=35&&d.getMonth()!==m)break;
+  const cls=['day',d.getMonth()!==m?'out':'',n?'has':'',k===today?'today':'',k===sel?'sel':''].join(' ');
+  h+='<button class="'+cls+'" data-day="'+k+'" style="--i:'+Math.min(n,4)/4+'" aria-label="'+esc(fmtDate(k))+(n?', '+n+' dream'+(n>1?'s':''):'')+'"><span>'+d.getDate()+'</span><span class="lums">'+'<i class="lum"></i>'.repeat(Math.min(n,4))+'</span></button>';}
+ return '<div class="month'+(mini?' mini':'')+'">'+h+'</div>';
+}
+
+/* ---------- MOON ---------- */
+const SYN=29.530588853;
+function moonPhase(d){const ref=Date.UTC(2000,0,6,18,14);let age=((d.getTime()-ref)/864e5)%SYN;if(age<0)age+=SYN;const f=age/SYN;
+ const names=[[1.84,'New moon'],[5.53,'Waxing crescent'],[9.22,'First quarter'],[12.91,'Waxing gibbous'],[16.61,'Full moon'],[20.30,'Waning gibbous'],[23.99,'Last quarter'],[27.68,'Waning crescent'],[99,'New moon']];
+ return {f,age,lit:(1-Math.cos(2*Math.PI*f))/2,name:names.find(([a])=>age<a)[1]}}
+function moonSVG(f){const c=12,r=10,k=(r*Math.abs(Math.cos(2*Math.PI*f))).toFixed(2);let p;
+ if(f<.5)p='M'+c+' '+(c-r)+'A'+r+' '+r+' 0 0 1 '+c+' '+(c+r)+'A'+k+' '+r+' 0 0 '+(f<.25?0:1)+' '+c+' '+(c-r)+'Z';
+ else p='M'+c+' '+(c-r)+'A'+r+' '+r+' 0 0 0 '+c+' '+(c+r)+'A'+k+' '+r+' 0 0 '+(f<.75?0:1)+' '+c+' '+(c-r)+'Z';
+ return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#2a2a3a"/><path d="'+p+'" fill="#f2f1f8"/></svg>'}
+
+/* ---------- HOME ---------- */
+function tick(){const c=$('#clock');if(c)c.textContent=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit',second:'2-digit'})}
+setInterval(tick,1000);
+function renderHome(){
+ const now=new Date();
+ const mp=moonPhase(now);
+ $('#moon').innerHTML=moonSVG(mp.f)+'<span>Current moon phase: <em>'+mp.name+'</em> · '+Math.round(mp.lit*100)+'% lit</span>';
+ $('#today').innerHTML='<b>'+esc(now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))+'</b>'+(settings.name?' · Good '+(now.getHours()<12?'morning':now.getHours()<18?'afternoon':'evening')+', '+esc(settings.name):'');
+ tick();
+ const list=all();
+ $('#recent').innerHTML=list.length?list.slice(0,4).map(d=>card(d)).join(''):emptyHTML('Your archive is empty','Your first recorded dream will appear here and on the calendar.');
+ const mk=ymd(now).slice(0,7);const monthN=list.filter(d=>d.dreamDate.startsWith(mk)).length;const lucN=list.filter(d=>d.lucidity>0).length;
+ let streak=0;const bd=byDate();for(let d=new Date(now);bd[ymd(d)]||(streak===0&&ymd(d)===ymd(now));d=addDays(d,-1)){if(bd[ymd(d)])streak++;else if(ymd(d)!==ymd(now))break}
+ $('#pills').innerHTML=[[list.length,list.length===1?'dream total':'dreams total',IC.moon],[monthN,'in '+MONTHS[now.getMonth()],IC.pen],[lucN,'lucid',IC.eye],[streak,'night streak',IC.pen]].map(([n,l,i])=>'<div class="stat"><span><b>'+n+'</b>'+l+'</span><i>'+i+'</i></div>').join('');
+ $('#minititle').textContent=MONTHS[now.getMonth()]+' '+now.getFullYear();
+ $('#mini').innerHTML=monthGrid(new Date(now.getFullYear(),now.getMonth(),1),null,true);
+ $('#me').textContent=(settings.name||'D')[0].toUpperCase();
+}
+
+/* ---------- RECORDER ---------- */
+const blank=()=>({status:'idle',frags:[],cur:'',partial:'',elapsed:0,t0:0,date:null,recordedAt:null,voice:false,text:'',title:'',used:0});
+let rec=blank();
+let capturing=false;
+function elapsed(){return rec.elapsed+(rec.status==='listening'?Date.now()-rec.t0:0)}
+const mmss=ms=>{const s=Math.floor(ms/1000);return pad(Math.floor(s/60))+':'+pad(s%60)};
+function draft(){if(rec.status==='idle')LS.del('dr.draft');else LS.set('dr.draft',Object.assign({},rec,{partial:'',savedAt:new Date().toISOString()}))}
+
+function paint(){
+ const s=rec.status;const box=$('#center');box.classList.toggle('live',s==='listening');
+ $('#orbic').innerHTML=s==='listening'?IC.pause:s==='paused'?IC.play:IC.mic;
+ $('#orb').setAttribute('aria-label',s==='listening'?'Pause recording':s==='paused'?'Resume recording':s==='review'?'Record more':'Start recording a dream');
+ const t=$('#st'),t2=$('#st2');
+ if(s==='idle'){t.textContent=DICT===null&&dictTried?'Type your dream below':'Speak or type your dream';t2.innerHTML='<span id="clock" class="timer"></span>';tick()}
+ else if(s==='listening'){t.innerHTML='<span class="dot"></span>Listening · <span class="timer" id="timer">'+mmss(elapsed())+'</span>';t2.textContent='Speak freely. Tap the orb to pause.'}
+ else if(s==='paused'){t.innerHTML='Paused · <span class="timer">'+mmss(elapsed())+'</span>';t2.textContent='Tap the orb to continue, or finish below.'}
+ else {t.textContent='Review your dream';t2.textContent='Edit freely — your original words are kept separately.'}
+ const n=rec.frags.length+(rec.cur.trim()?1:0);
+ let c='';
+ if(s==='listening'||s==='paused')c='<button class="btn" id="b-pause">'+(s==='listening'?IC.pause+'Pause':IC.play+'Resume')+'</button><button class="btn" id="b-frag"'+(rec.cur.trim()?'':' disabled')+'>'+IC.plus+'New fragment</button><button class="btn dark" id="b-done">'+IC.stop+'Done</button><button class="btn warn" id="b-discard">Discard</button>';
+ $('#ctl').innerHTML=c;
+ const rec_on=s==='listening'||s==='paused';
+ $('#livebox').hidden=!rec_on;$('#form').hidden=rec_on;
+ $('#c-fields').hidden=$('#c-actions').hidden=s!=='review';
+ $('#c-text').classList.toggle('short',s==='idle');
+ if(rec_on)paintLive();
+ if(s==='idle')$('#c-hint').textContent='';
+ if(s==='review'){$('#c-more').hidden=!DICT;$('#c-hint').textContent=rec.voice?(n?n+' spoken fragment'+(n>1?'s':'')+' · '+mmss(rec.elapsed)+' · original transcription is preserved':'Nothing was transcribed — type your dream below.'):'Typed entries are saved as your original account.'}
+}
+function paintLive(){
+ const el=$('#live');const fr=rec.frags.map((f,i)=>'<p class="frag"><small>Fragment '+(i+1)+' · '+esc(fmtClock(f.at))+'</small>'+esc(f.text)+'</p>').join('');
+ const cur=rec.cur||rec.partial?'<p class="frag" style="border-color:var(--ice)"><small>Fragment '+(rec.frags.length+1)+' · now</small>'+esc(rec.cur)+(rec.partial?' <span class="partial">'+esc(rec.partial)+'</span>':'')+'</p>':'';
+ el.innerHTML=fr+cur||'<p class="partial" style="margin:0">Waiting for your voice…</p>';el.scrollTop=el.scrollHeight;
+ const b=$('#b-frag');if(b)b.disabled=!rec.cur.trim();
+}
+setInterval(()=>{if(rec.status==='listening'){const t=$('#timer');if(t)t.textContent=mmss(elapsed())}},250);
+
+let dictTried=false, dictTarget=null;
+function onFinal({text}){if(!text)return;
+ if(capturing){rec.cur=(rec.cur?rec.cur+' ':'')+text.trim();rec.partial='';draft();if(rec.status!=='review')paintLive()}
+ else if(dictTarget&&dictTarget.isConnected){const v=dictTarget.value;dictTarget.value=(v&&!/\s$/.test(v)?v+' ':v)+text.trim();dictTarget.dispatchEvent(new Event('input'))}}
+function onPartial({text}){if(capturing){rec.partial=text||'';paintLive()}}
+function onState({state,reason}){
+ if(state==='idle'){
+  if(rec.status==='listening'&&reason!=='stopped'){rec.elapsed+=Date.now()-rec.t0;rec.status='paused';capturing=false;draft();paint();toast('Recording paused. Tap the orb to continue.')}
+  if(dictTarget){const b=$('#fragmic');if(b)b.innerHTML=IC.mic+'Speak';dictTarget=null}
+ }
+}
+function initDict(d){DICT=d;dictTried=true;if(!d){paint();return}d.onFinal(onFinal);d.onPartial(onPartial);d.onState(onState);paint()}
+
+function listen(){
+ if(!DICT){$('#c-text').focus();toast('Voice works in Chrome or the Claude desktop app — type your dream here.');return}
+ if(rec.status==='idle'){rec=blank();rec.recordedAt=new Date().toISOString();rec.date=defaultDate();rec.voice=true}
+ if(rec.status==='review'){rec.text=$('#c-text').value;rec.title=$('#c-title').value;rec.date=$('#c-date').value||rec.date}
+ rec.voice=true;
+ let p;try{p=DICT.start()}catch(e){p=Promise.reject(e)}
+ rec.status='listening';rec.t0=Date.now();capturing=true;draft();paint();
+ Promise.resolve(p).catch(e=>{capturing=false;const msg=String(e&&(e.code||e.message)||e);
+  rec.elapsed+=Date.now()-rec.t0;
+  if(msg.includes('not_granted')){DICT=null;toast('Microphone not allowed — you can write your dream instead.')}else toast('Could not start the microphone. Try again or write instead.');
+  if(rec.frags.length||rec.cur||rec.text)finishToReview();else{rec=blank();draft();paint()}});
+}
+async function pause(){if(rec.status!=='listening')return;rec.elapsed+=Date.now()-rec.t0;rec.status='paused';paint();try{await DICT.stop()}catch(e){}capturing=false;draft();paint()}
+function commitCur(){if(rec.cur.trim()){rec.frags.push({text:rec.cur.trim(),at:new Date().toISOString()});rec.cur=''}rec.partial=''}
+async function finish(){
+ if(rec.status==='listening'){rec.elapsed+=Date.now()-rec.t0;rec.status='paused';$('#st').textContent='Saving the last words…';try{await DICT.stop()}catch(e){}}
+ capturing=false;finishToReview();
+}
+function finishToReview(){
+ commitCur();
+ const fresh=rec.frags.slice(rec.used).map(f=>f.text).join('\n\n');
+ rec.text=rec.text&&fresh?rec.text.replace(/\s+$/,'')+'\n\n'+fresh:(rec.text||fresh);rec.used=rec.frags.length;
+ rec.status='review';rec.date=rec.date||defaultDate();
+ $('#c-title').value=rec.title||'';$('#c-date').value=rec.date;$('#c-text').value=rec.text;
+ draft();paint();
+}
+function openComposer(date){
+ if(rec.status==='listening'||rec.status==='paused')return;
+ if(rec.status==='idle'){rec=blank();rec.recordedAt=new Date().toISOString()}
+ if(date)rec.date=date;
+ rec.status='review';finishToReview();
+ if(location.hash&&location.hash!=='#home')location.hash='home';
+ setTimeout(()=>{$('#c-text').focus();$('#compose').scrollIntoView({block:'center',behavior:'smooth'})},60);
+}
+function discard(){rec=blank();capturing=false;try{DICT&&DICT.stop()}catch(e){}$('#recover').hidden=true;draft();paint();renderHome()}
+let saving=false;
+function saveCompose(){
+ if(saving)return;
+ const text=$('#c-text').value.trim();commitCur();const raw=rec.frags.map(f=>f.text).join('\n\n').trim();
+ if(!text&&!raw){toast('Nothing to save yet.');$('#c-text').focus();return}
+ saving=true;try{doSave(text,raw)}catch(e){toast('Something went wrong saving. Your text is still here.')}finally{saving=false}
+}
+function doSave(text,raw){
+ const now=new Date().toISOString();const voice=rec.voice&&!!raw;
+ const d=norm({id:newId(),title:$('#c-title').value.trim()||autoTitle(text||raw),dreamDate:$('#c-date').value||defaultDate(),recordedAt:rec.recordedAt||now,
+  original:voice?raw:text,edited:voice&&text&&text!==raw?text:'',
+  fragments:voice?rec.frags.map((f,i)=>({text:f.text,at:f.at,seq:i+1})):[{text,at:rec.recordedAt||now,seq:1}],
+  source:voice?'voice':'typed',duration:Math.round(rec.elapsed/1000),createdAt:now});
+ rec=blank();['c-text','c-title'].forEach(id=>$('#'+id).value='');$('#recover').hidden=true;draft();
+ save(d,true);paint();burst(true);
+ toast('Saved to '+fmtShort(d.dreamDate),'#dream-'+d.id,'View');
+ try{renderHome()}catch(e){}
+}
+/* white particles orbiting the ring, Saturn-style: idle = a faint few drifting; press/recording = the ring fills and speeds up */
+const PTS=[];let energy=0,boostT=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+{const box=$('.orbbox');for(let i=0;i<46;i++){const e=document.createElement('span');e.className='pt';const s=(1.2+Math.random()*2.3);e.style.width=e.style.height=s.toFixed(1)+'px';box.appendChild(e);
+ PTS.push({e,a:Math.random()*Math.PI*2,sp:.12+Math.random()*.18,rr:.9+Math.random()*.2,lv:i<8?0:i/46,tw:Math.random()*6})}}
+function orbitFrame(t){
+ if(cur.view==='home'&&!document.hidden){
+  const box=$('.orbbox');const W=box.clientWidth;const cx=W/2,cy=W*.53,rx=W*.78,ry=W*.15,ang=-12*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang);
+  const target=rec.status==='listening'?1:rec.status==='paused'?.5:0;energy+=(Math.max(target,boostT)-energy)*.05;boostT*=.985;
+  const spd=.25+energy*1.1;
+  PTS.forEach(p=>{if(!still)p.a+=p.sp*spd*.016;
+   const x=Math.cos(p.a)*rx*p.rr,y=Math.sin(p.a)*ry*p.rr;const X=cx+x*ca-y*sa,Y=cy+x*sa+y*ca;const front=Math.sin(p.a)>0;
+   const vis=p.lv<=energy?1:0;const tw=.65+.35*Math.sin(t/600+p.tw);
+   p.e.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px)';
+   p.e.style.opacity=(vis*tw*(front?1:.45)*(p.lv===0?.55+energy*.45:1)).toFixed(2);p.e.style.zIndex=front?3:1});
+ }
+ requestAnimationFrame(orbitFrame);
+}
+requestAnimationFrame(orbitFrame);
+function burst(big){boostT=big?1:.85}
+$('#orb').addEventListener('click',()=>{burst();const s=rec.status;if(s==='listening')pause();else if(s==='idle'||s==='paused'||s==='review')listen()});
+$('#ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='write')openComposer();if(b.id==='b-pause')rec.status==='listening'?pause():listen();
+ if(b.id==='b-frag'){commitCur();draft();paintLive();toast('Fragment kept. Keep talking.')}
+ if(b.id==='b-done')finish();if(b.id==='b-discard')arm(b,'Tap again to discard',discard)});
+$('#c-save').addEventListener('click',saveCompose);
+$('#c-discard').addEventListener('click',e=>arm(e.currentTarget,'Tap again to discard',discard));
+$('#c-more').addEventListener('click',listen);
+$('#recoverx').addEventListener('click',discard);
+$('#c-text').addEventListener('input',()=>{const v=$('#c-text').value;
+ if(rec.status==='idle'&&v.trim()){rec=blank();rec.recordedAt=new Date().toISOString();rec.date=defaultDate();rec.status='review';$('#c-date').value=rec.date;$('#c-title').value='';paint()}
+ else if(rec.status==='review'&&!v.trim()&&!rec.frags.length&&!$('#c-title').value){rec=blank();draft();paint()}});
+['c-text','c-title','c-date'].forEach(id=>$('#'+id).addEventListener('input',()=>{if(rec.status==='idle')return;rec.text=$('#c-text').value;rec.title=$('#c-title').value;rec.date=$('#c-date').value;draft()}));
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&cur.view==='home'){e.preventDefault();$('#orb').click()}});
+
+/* ---------- CALENDAR ---------- */
+const cal={cur:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:ymd(new Date()),mode:'month',filter:''};
+function tagOptions(first){const m={};dreams.forEach(d=>CATS.forEach(([k])=>d.tags[k].forEach(v=>{(m[k]=m[k]||new Set()).add(v)})));
+ let h='<option value="">'+first+'</option><option value="lucid:">Lucid dreams</option>';CATS.forEach(([k,l])=>{if(m[k])h+='<optgroup label="'+l+'">'+[...m[k]].sort().map(v=>'<option value="'+esc(k+':'+v)+'">'+esc(v)+'</option>').join('')+'</optgroup>'});return h}
+function tagFilter(f){if(!f)return null;const i=f.indexOf(':');const k=f.slice(0,i),v=f.slice(i+1).toLowerCase();return k==='lucid'?d=>d.lucidity>0:d=>(d.tags[k]||[]).some(x=>x.toLowerCase()===v)}
+function renderCalendar(){
+ const fsel=$('#cal-filter');const keep=cal.filter;fsel.innerHTML=tagOptions('All dreams');fsel.value=keep;if(fsel.value!==keep)cal.filter='';
+ const ff=tagFilter(cal.filter);const pass=d=>!ff||ff(d);
+ $$('#cal-mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===cal.mode));
+ $('#cal-jump').value=cal.cur.getFullYear()+'-'+pad(cal.cur.getMonth()+1);
+ const out=$('#cal-out');
+ if(cal.mode==='month'){
+  $('#cal-title').textContent=MONTHS[cal.cur.getMonth()]+' '+cal.cur.getFullYear();
+  const list=(byDate()[cal.sel]||[]).filter(pass);
+  out.innerHTML='<div class="calbody"><div class="card">'+monthGrid(cal.cur,cal.sel,false,ff)+'</div><div class="card"><div class="sh"><h3 class="st">'+esc(fmtDate(cal.sel))+'</h3></div><div class="dl">'+(list.length?list.map(d=>card(d)).join(''):'<p class="note">No dreams recorded for this date.</p>')+'</div><div style="margin-top:12px"><button class="btn" data-add="'+cal.sel+'">'+IC.plus+'Add a dream to this date</button></div></div></div>';
+ } else if(cal.mode==='week'){
+  const sd=parseYmd(cal.sel);const mon=addDays(sd,-((sd.getDay()+6)%7));const sun=addDays(mon,6);
+  $('#cal-title').textContent=fmtShort(ymd(mon))+' – '+fmtShort(ymd(sun))+', '+sun.getFullYear();
+  const bd=byDate();const today=ymd(new Date());
+  out.innerHTML='<div class="week">'+[0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i);const k=ymd(d);const l=(bd[k]||[]).filter(pass);
+   return '<div class="col'+(k===today?' today':'')+'"><h4>'+d.toLocaleDateString(undefined,{weekday:'short'})+' <b>'+d.getDate()+'</b></h4>'+l.map(x=>'<a class="mini-dc" href="#dream-'+esc(x.id)+'">'+(x.lucidity?'<span class="lum" style="display:inline-block;margin-right:6px"></span>':'')+esc(x.title||'Untitled dream')+'</a>').join('')+'<button class="add" data-add="'+k+'" aria-label="Add dream on '+esc(fmtDate(k))+'">+</button></div>'}).join('')+'</div>';
+ } else {
+  $('#cal-title').textContent='Timeline';
+  const l=all().filter(pass);let h='',last='';
+  l.forEach(d=>{const mk=d.dreamDate.slice(0,7);if(mk!==last){last=mk;const dt=parseYmd(mk+'-01');h+='<h4>'+MONTHS[dt.getMonth()]+' '+dt.getFullYear()+'</h4>'}h+='<div class="it">'+card(d)+'</div>'});
+  out.innerHTML=l.length?'<div class="tl">'+h+'</div>':emptyHTML('Nothing on the timeline yet','Recorded dreams line up here, newest first.');
+ }
+}
+$('#cal-out').addEventListener('click',e=>{const day=e.target.closest('[data-day]');if(day){cal.sel=day.dataset.day;const d=parseYmd(cal.sel);if(d.getMonth()!==cal.cur.getMonth())cal.cur=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();return}
+ const a=e.target.closest('[data-add]');if(a)openComposer(a.dataset.add)});
+$('#mini').addEventListener('click',e=>{const day=e.target.closest('[data-day]');if(!day)return;cal.sel=day.dataset.day;const d=parseYmd(cal.sel);cal.cur=new Date(d.getFullYear(),d.getMonth(),1);cal.mode='month';location.hash='calendar'});
+$('#cal-prev').addEventListener('click',()=>shift(-1));$('#cal-next').addEventListener('click',()=>shift(1));
+function shift(n){if(cal.mode==='week'){cal.sel=ymd(addDays(parseYmd(cal.sel),7*n));const d=parseYmd(cal.sel);cal.cur=new Date(d.getFullYear(),d.getMonth(),1)}else{cal.cur=new Date(cal.cur.getFullYear(),cal.cur.getMonth()+n,1)}renderCalendar()}
+$('#cal-today').addEventListener('click',()=>{const n=new Date();cal.cur=new Date(n.getFullYear(),n.getMonth(),1);cal.sel=ymd(n);renderCalendar()});
+$('#cal-jump').addEventListener('change',e=>{if(!e.target.value)return;const [y,m]=e.target.value.split('-').map(Number);cal.cur=new Date(y,m-1,1);cal.sel=ymd(cal.cur);if(cal.mode==='timeline')cal.mode='month';renderCalendar()});
+$('#cal-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cal.mode=b.dataset.m;renderCalendar()});
+$('#cal-filter').addEventListener('change',e=>{cal.filter=e.target.value;renderCalendar()});
+
+/* ---------- SEARCH ---------- */
+const STOP=new Set('find show me all the a an of in on at to with about involving involve featuring feature dream dreams dreamt dreamed dreaming my i where that from were was had there any some for and or is are be been it its this these those what which who when did do have has into like particular person people place places'.split(' '));
+const MSHORT=MONTHS.map(m=>m.toLowerCase());
+function parseQ(q){const low=q.toLowerCase();const any=/,|\bor\b/.test(low);let month=null,year=null,lucid=false,recurring=false;const terms=[];
+ low.replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).forEach(w=>{if(!w)return;
+  const mi=MSHORT.findIndex(m=>m===w||(w.length>=3&&w!=='may'&&w!=='mar'&&m.slice(0,3)===w));if(mi>=0){month=mi;return}
+  if(/^(19|20)\d\d$/.test(w)){year=+w;return}if(/^lucid/.test(w)){lucid=true;return}if(/^recurr|^repeat/.test(w)){recurring=true;return}
+  if(STOP.has(w))return;terms.push(w.replace(/'s$/,''))});
+ return {any,month,year,lucid,recurring,terms}}
+const stem=t=>t.length>4&&t.endsWith('es')?t.slice(0,-2):t.length>3&&t.endsWith('s')?t.slice(0,-1):t;
+const hay=d=>[d.title,d.original,d.edited,laterText(d),d.location,d.type,...CATS.flatMap(([k])=>d.tags[k])].join(' ').toLowerCase();
+function search(){
+ const q=$('#q').value.trim();const P=parseQ(q);const ff=tagFilter($('#f-tag').value);const fm=$('#f-month').value;const fl=+$('#f-luc').value||0;
+ let list=all();if($('#f-sort').value==='old')list.reverse();
+ list=list.filter(d=>(!ff||ff(d))&&(!fm||d.dreamDate.startsWith(fm))&&(!fl||d.lucidity>=fl)&&(!P.lucid||d.lucidity>0)&&(P.month===null||parseYmd(d.dreamDate).getMonth()===P.month)&&(!P.year||d.dreamDate.startsWith(P.year+'')));
+ const st=P.terms.map(stem);let note='',partial=false;
+ if(st.length){const scored=list.map(d=>{const h=hay(d);return [d,st.filter(t=>h.includes(t)).length]});
+  let hit=scored.filter(([,n])=>P.any?n>0:n===st.length);
+  if(!hit.length&&!P.any){hit=scored.filter(([,n])=>n>0);partial=hit.length>0}
+  list=hit.sort((a,b)=>b[1]-a[1]).map(([d])=>d)}
+ if(P.recurring){const c=counts();list=list.filter(d=>CATS.some(([k])=>d.tags[k].some(v=>(c[k][v.toLowerCase()]||{n:0}).n>1)))}
+ const bits=[];if(st.length)bits.push((P.any?'any of ':'')+'“'+P.terms.join('”, “')+'”');if(P.month!==null)bits.push('in '+MONTHS[P.month]);if(P.year)bits.push(P.year);if(P.lucid)bits.push('with lucid awareness');if(P.recurring)bits.push('with recurring details');
+ note=(list.length+' dream'+(list.length===1?'':'s'))+(bits.length?' '+bits.join(' · '):'')+(partial?' — no dream matched every word, showing partial matches':'');
+ if(P.recurring)note+=' · see Patterns for every recurring person and place';
+ $('#rnote').textContent=dreams.size?note:'';
+ $('#results').innerHTML=!dreams.size?emptyHTML('No dreams yet','Record your first dream and it will be searchable here.'):list.length?list.map(d=>card(d,st)).join(''):emptyHTML('Nothing matched','Try fewer words, or clear the filters.');
+}
+function renderDreams(){
+ const t=$('#f-tag'),v=t.value;t.innerHTML=tagOptions('All tags');t.value=v;
+ const m=$('#f-month'),mv=m.value;const ms=[...new Set([...dreams.values()].map(d=>d.dreamDate.slice(0,7)))].sort().reverse();
+ m.innerHTML='<option value="">Any month</option>'+ms.map(k=>{const d=parseYmd(k+'-01');return '<option value="'+k+'">'+MONTHS[d.getMonth()]+' '+d.getFullYear()+'</option>'}).join('');m.value=mv;
+ $('#sugg').innerHTML=['Dreams involving my childhood home','Castles, elevators, or water','Dreams from November','Lucid dreams','Recurring places'].map(s=>'<button>'+s+'</button>').join('');
+ search();
+}
+let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,120)});
+['f-tag','f-month','f-luc','f-sort'].forEach(id=>$('#'+id).addEventListener('change',search));
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value=b.textContent;search()});
+
+/* ---------- DETAIL ---------- */
+function renderDetail(id){
+ const d=dreams.get(id);const el=$('#detail');
+ if(!d){el.innerHTML='<a class="back" href="#dreams">'+IC.back+'Archive</a>'+emptyHTML('Dream not found','It may have been deleted, or is still loading.');return}
+ const frs=(d.fragments.length?d.fragments:[{text:d.original,at:d.recordedAt}]).map((f,i,a)=>'<div class="fr">'+(a.length>1?'<small>Fragment '+(i+1)+' · '+esc(fmtClock(f.at))+'</small>':'')+esc(f.text)+'</div>').join('');
+ const AIB=(scope)=>SMP?'<button class="btn ghost sm" data-ai="proof" data-scope="'+scope+'">✦ Proofread</button><button class="btn ghost sm" data-ai="enhance" data-scope="'+scope+'">✦ Enhance</button>':'';
+ const later=d.later.map((f,i)=>'<div class="fr lt" data-li="'+i+'"><small>'+esc(fmtStamp(f.at))+(f.orig?' · edited':'')+'</small><div class="ltx">'+esc(f.text)+'</div><textarea class="in" hidden>'+esc(f.text)+'</textarea>'+
+  '<div class="lact"><button class="btn ghost sm" data-la="edit">Edit</button>'+AIB('l'+i)+(f.orig?'<button class="btn ghost sm" data-la="orig">Show original</button>':'')+'</div><div class="lprev"></div>'+
+  (f.orig?'<div class="lorig" hidden><div class="orig" style="opacity:.8">'+esc(f.orig)+'</div><button class="btn sm" data-la="restore">Restore original</button></div>':'')+'</div>').join('');
+ el.innerHTML='<a class="back" href="#dreams">'+IC.back+'Archive</a>'+
+ '<input class="titlein" id="d-title" aria-label="Dream title" value="'+esc(d.title)+'" placeholder="Untitled dream">'+
+ '<div class="meta">'+
+  '<label class="f">Dream date<input class="in" type="date" id="d-date" value="'+esc(d.dreamDate)+'"></label>'+
+  '<label class="f">Recorded<input class="in" value="'+esc(fmtStamp(d.recordedAt))+(d.duration?' · '+mmss(d.duration*1000):'')+'" readonly></label>'+
+  '<label class="f">Dream type<select class="in" id="d-type">'+TYPES.map(t=>'<option value="'+esc(t)+'"'+(t===d.type?' selected':'')+'>'+(t||'—')+'</option>').join('')+'</select></label>'+
+  '<label class="f">Where you slept<input class="in" id="d-loc" value="'+esc(d.location)+'" placeholder="Optional"></label>'+
+ '</div>'+(d.dateNote?'<p class="note" style="margin-top:-8px">Date note: '+esc(d.dateNote)+(d.importedFrom?' · imported from '+esc(d.importedFrom):'')+'</p>':d.importedFrom?'<p class="note" style="margin-top:-8px">Imported from '+esc(d.importedFrom)+'</p>':'')+
+ '<div class="dgrid"><div class="stack-gap">'+
+  '<div class="card"><div class="sh"><h3 class="st">Your dream</h3><div style="display:flex;gap:8px;align-items:center"><span class="lock">'+IC.lock+(d.source==='typed'?'Typed':d.source==='imported'?'Imported':'Spoken')+'</span><span id="d-ur" hidden style="display:flex;gap:4px"><button class="btn ghost" id="d-undo" aria-label="Undo" title="Undo" disabled>↶ Undo</button><button class="btn ghost" id="d-redo" aria-label="Redo" title="Redo" disabled>Redo ↷</button></span><button class="btn" id="d-editbtn">Edit</button></div></div>'+
+   '<textarea class="in dreamtext" id="d-edit" readonly placeholder="Write your dream here">'+esc(d.edited||d.original)+'</textarea>'+
+   '<div class="actions tx" style="margin-top:8px"><div class="lact" style="margin:0">'+AIB('main')+'</div><button class="btn ghost sm" id="d-orig"'+(d.edited?'':' hidden')+'>Show original</button></div>'+
+   '<p class="note" style="margin:4px 0 0" id="d-savedmsg">'+(d.edited?'Edited · saved automatically.':'Locked. Tap Edit to change it — your first version is always kept.')+'</p><div id="d-prev"></div>'+
+   '<div id="d-origbox" hidden><div class="sh" style="margin-top:12px"><h3 class="st" style="font-size:15px">Original, as first '+(d.source==='typed'?'typed':d.source==='imported'?'imported':'spoken')+'</h3><button class="btn" id="d-restore">Restore original</button></div><div class="orig" style="opacity:.8">'+frs+'</div></div>'+
+   (d.later.length?'<h3 class="st" style="font-size:15px;margin:18px 0 8px">Remembered later</h3><div id="d-later">'+later+'</div>':'')+
+   '<label class="f" style="margin-top:12px">Remembered something more?<textarea class="in" id="d-frag" style="min-height:90px" placeholder="Add a detail that came back later"></textarea></label>'+
+   '<div class="actions"><div class="lact" style="margin:0">'+(DICT?'<button class="btn" id="fragmic">'+IC.mic+'Speak</button>':'')+'</div><button class="btn dark" id="d-addfrag">'+IC.plus+'Add to dream</button></div>'+
+  '</div>'+
+  ((SMP||MCP||(d.images||[]).length)?visCardHTML(d):'')+
+  '<div class="card interp" id="d-interp"></div>'+
+ '</div><div class="stack-gap">'+
+  '<div class="card"><h3 class="st" style="margin-bottom:12px">Lucidity</h3><div class="lucid" id="d-luc">'+LUC.map((l,i)=>'<button data-l="'+i+'" class="'+(i===d.lucidity?'on':'')+'">'+l+'</button>').join('')+'</div></div>'+
+  '<div class="card"><h3 class="st" style="margin-bottom:14px">Details</h3>'+CATS.map(([k,l])=>'<div class="mcat"><h4>'+l+'</h4><div class="chips" style="margin:0">'+d.tags[k].map((v,i)=>'<span class="chip'+(k==='character'||k==='location'?' tref" data-tref="'+(k==='location'?'place':'character')+'" data-tname="'+esc(v)+'" role="button" tabindex="0"':'')+'">'+(k==='character'||k==='location'?refDot(v):'')+esc(v)+'<button data-rm="'+k+':'+i+'" aria-label="Remove '+esc(v)+'">×</button></span>').join('')+'</div><input class="in" data-cat="'+k+'" placeholder="Add '+(k==='animal'?'animal or pet':l.toLowerCase().replace(/s$/,''))+' + Enter" aria-label="Add '+l+'"></div>').join('')+'</div>'+
+  '<div class="card"><div class="actions" style="margin:0"><span class="note" style="margin:0">'+(d.example?'Example entry':'Only you can see this dream')+'</span><button class="btn warn" id="d-del">Delete dream</button></div></div>'+
+ '</div></div>';
+ const up=f=>{f(d);saveSoon(d)};
+ $('#d-title').addEventListener('input',e=>up(x=>x.title=e.target.value));
+ $('#d-edit').addEventListener('input',e=>{const v=e.target.value;up(x=>x.edited=v.trim()===x.original.trim()?'':v);const m=$('#d-savedmsg');if(m)m.textContent=d.edited?'Edited · saved automatically.':'Your first version is always kept.';const ob=$('#d-orig');if(ob)ob.hidden=!d.edited});
+ const eb=$('#d-editbtn'),ta=$('#d-edit');const fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+4+'px'};requestAnimationFrame(fit);ta.addEventListener('input',fit);
+ const ur=$('#d-ur'),ub=$('#d-undo'),rb=$('#d-redo');let H=[ta.value],hi=0,ht=null;
+ const hsync=()=>{ub.disabled=hi<=0;rb.disabled=hi>=H.length-1};
+ const hpush=()=>{clearTimeout(ht);if(H[hi]===ta.value)return;H=H.slice(0,hi+1);H.push(ta.value);hi=H.length-1;hsync()};
+ ta.addEventListener('input',()=>{clearTimeout(ht);ht=setTimeout(hpush,500);ub.disabled=false});
+ const hset=i=>{hpush();if(i<0||i>=H.length)return;hi=i;ta.value=H[hi];ta.dispatchEvent(new Event('input'));clearTimeout(ht);hsync();ta.focus()};
+ ub.addEventListener('click',()=>{hpush();hset(hi-1)});rb.addEventListener('click',()=>hset(hi+1));
+ eb.addEventListener('click',()=>{const on=ta.readOnly;ur.hidden=!on;if(on)hsync();else hpush();ta.readOnly=!on;ta.classList.toggle('editing',on);eb.textContent=on?'Done':'Edit';eb.classList.toggle('dark',on);if(on){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const m=$('#d-savedmsg');if(m)m.textContent='Editing · saves as you type. Tap Done to lock.'}else{save(d,true);const m=$('#d-savedmsg');if(m)m.textContent=d.edited?'Edited · locked again.':'Locked. Tap Edit to change it — your first version is always kept.'}});
+ const so=$('#d-orig');if(so)so.addEventListener('click',()=>{const b=$('#d-origbox');b.hidden=!b.hidden;so.textContent=b.hidden?'Show original':'Hide original'});
+ const rs=$('#d-restore');if(rs)rs.addEventListener('click',e=>arm(e.currentTarget,'Tap again to replace your edits',()=>{d.edited='';save(d,true);renderDetail(id);toast('Original restored')}));
+ $('#d-loc').addEventListener('input',e=>up(x=>x.location=e.target.value));
+ $('#d-type').addEventListener('change',e=>{d.type=e.target.value;save(d,true)});
+ $('#d-date').addEventListener('change',e=>{if(!e.target.value)return;d.dreamDate=e.target.value;save(d,true);toast('Moved to '+fmtShort(d.dreamDate))});
+ $('#d-luc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;d.lucidity=+b.dataset.l;save(d,true);$$('#d-luc button').forEach(x=>x.classList.toggle('on',x===b))});
+ el.querySelectorAll('[data-cat]').forEach(i=>i.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=i.value.trim();if(!v)return;const k=i.dataset.cat;if(!d.tags[k].some(x=>x.toLowerCase()===v.toLowerCase()))d.tags[k].push(v);save(d,true);renderDetail(id);const n=$('#detail [data-cat="'+k+'"]');n&&n.focus()}));
+ el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const [k,i]=b.dataset.rm.split(':');d.tags[k].splice(+i,1);save(d,true);renderDetail(id)}));
+ el.querySelectorAll('[data-tref]').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('[data-rm]'))return;openRef(c.dataset.tname,c.dataset.tref)}));
+ el.querySelectorAll('[data-tref]').forEach(c=>c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openRef(c.dataset.tname,c.dataset.tref)}}));
+ $('#d-addfrag').addEventListener('click',()=>{const t=$('#d-frag');const v=t.value.trim();if(!v)return;const raw=t.dataset.raw;d.later.push(Object.assign({text:v,at:new Date().toISOString()},raw&&raw!==v?{orig:raw}:{}));save(d,true);renderDetail(id);toast('Added to this dream')});
+ const fm=$('#fragmic');if(fm)fm.addEventListener('click',()=>{
+  if(dictTarget){DICT.stop().catch(()=>{});return}
+  if(rec.status==='listening'){toast('Finish the recording on the home screen first.');return}
+  dictTarget=$('#d-frag');let p;try{p=DICT.start()}catch(e){p=Promise.reject(e)}fm.innerHTML=IC.stop+'Stop';
+  Promise.resolve(p).catch(()=>{dictTarget=null;fm.innerHTML=IC.mic+'Speak';toast('Could not start the microphone.')})});
+ paintInterp(d);
+ bindTextAI(d,id);
+ ['#d-enh','#d-vis'].forEach(sel=>{const en=$(sel);if(en)en.addEventListener('click',e=>{const r=e.target.closest('[data-vrm]');if(r){arm(r,'Remove?',()=>{d.images=d.images.filter(x=>(x.historyId||'')!==r.dataset.vrm);save(d,true);renderDetail(id)});return}const l=e.target.closest('[data-lb]');if(l){const x=d.images[+l.dataset.lb];const list=d.images.filter(vsrc).map(y=>[d,y]);openLB(list,Math.max(0,list.findIndex(p=>p[1]===x)));return}const z=e.target.closest('[data-vz]');if(z){visPicker(d,+z.dataset.vz);return}const ro=e.target.closest('[data-refopen]');if(ro){openRef(ro.dataset.refopen,ro.dataset.kind||'character');return}const b=e.target.closest('[data-enh]');if(b)enhance(d,b.dataset.enh,b)})});
+ if(MCP)(d.images||[]).filter(x=>x.status==='pending').forEach(x=>pollVision(d,x));
+ el.querySelectorAll('[data-bring]').forEach(inp=>inp.addEventListener('change',()=>{const [, h]=inp.dataset.bring.split('|');bringIn(inp,d,h)}));
+ $('#d-del').addEventListener('click',e=>arm(e.currentTarget,'Tap again to delete forever',()=>{removeDream(id);location.hash='dreams';toast('Dream deleted')}));
+}
+
+/* ---------- INTERPRETATION ---------- */
+const SYMBOLS=[
+ ['Sleep paralysis',['sleep paralysis','paralysis','paralyzed','paralysed','couldn\'t move','could not move','sitting on my chest','sitting on my throat','pressure on my chest','old hag','hag','\u0441\u043e\u043d\u043d\u044b\u0439 \u043f\u0430\u0440\u0430\u043b\u0438\u0447','\u0434\u043e\u043c\u043e\u0432\u043e\u0439'],'Waking with the body still asleep: often with a presence in the room or a weight on the chest or throat. Folklore named it the Old Hag, the Mara or the domovoi. It tends to come with stress, broken sleep, or sleeping on your back, and passes in seconds to minutes.'],
+ ['Water',['water','sea','ocean','flood','river','lake','swim','rain','wave','shower'],'Emotion and the unconscious. Calm, clear water often mirrors inner calm; rising or murky water, feelings that feel bigger than you.'],
+ ['Flying',['fly','flying','flew','float','soar'],'Freedom, perspective, rising above a situation. Effortless flight often comes with confidence; struggling to stay up, with doubt.'],
+ ['Falling',['fall','falling','fell','drop'],'Loss of control or footing, often during change or pressure in waking life.'],
+ ['Elevator',['elevator','lift'],'Transition between levels: status, mood, or states of awareness. An elevator out of control can reflect a change moving faster than you would like.'],
+ ['Stairs',['stair','stairs','staircase','steps'],'Gradual progress or passage between parts of yourself: going up toward growth, down toward the hidden.'],
+ ['Castle',['castle','fortress','palace','tower'],'Protection, ambition or the past. A castle can be a guarded part of yourself, or a place of old rules.'],
+ ['Childhood home',['childhood','old apartment','old house','grandma','grandmother'],'Roots, early memories, and the patterns formed there. Often appears when something now echoes something then.'],
+ ['House or rooms',['house','room','rooms','apartment','hallway','door','doors'],'The self. Unknown rooms often point to unexplored parts of your life or personality.'],
+ ['School or exams',['school','exam','test','class','teacher'],'Being evaluated, preparation, fear of not being ready. Common during deadlines or self-judgement.'],
+ ['Being late',['late','missed','miss the'],'Fear of missing an opportunity, or a sense of being behind your own expectations.'],
+ ['Being chased',['chase','chased','chasing','running from'],'Avoidance: something you would rather not face is asking for attention.'],
+ ['Mall or crowds',['mall','shopping','crowd','food court','market'],'Choices and social pressure. Getting lost in one can reflect too many options or losing your own direction.'],
+ ['Train or travel',['train','bus','plane','airport','station','platform','car','journey'],'Life direction and pace. Who is driving, and whether you can get off, often matters.'],
+ ['Lost or no exit',['lost','no exit','exit','maze','trapped','stuck'],'Searching for a way through a situation that feels circular.'],
+ ['Teeth',['teeth','tooth'],'Self-image, communication, or anxiety about how others see you.'],
+ ['Animals',['dog','cat','horse','bird','wolf','snake','animal'],'Instinct. A dog often stands for loyalty or companionship; a snake, transformation or a hidden threat.'],
+ ['Strangers',['stranger','woman','man','someone','nobody'],'Unfamiliar figures often carry qualities of your own you have not met yet.'],
+ ['Death',['death','dead','died','funeral'],'Endings and transformation, very rarely literal. Something is closing so something else can begin.'],
+ ['Light and colour',['pink','light','glowing','silver','gold','bright'],'Mood and atmosphere. Vivid light or a single dominant colour often marks a dream with strong emotional tone.'],
+ ['Music',['music','song','singing','sound'],'Harmony and expression; sometimes a feeling that has not yet been put into words.'],
+ ['Lucidity',['realised i was dreaming','realized i was dreaming','i was dreaming','not real',"can't be real"],'Self-awareness breaking through. Lucid moments are often linked to reflective, curious waking states.'],
+];
+function symbolsIn(d){const h=hay(d);return SYMBOLS.filter(([,k])=>k.some(w=>new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(h)))}
+function symbolCard(list){const c={};list.forEach(d=>symbolsIn(d).forEach(s=>{(c[s[0]]=c[s[0]]||{s,n:0}).n++}));
+ const top=Object.values(c).sort((a,b)=>b.n-a.n).slice(0,8);if(!top.length)return '';
+ return '<div class="card"><h3 class="st" style="margin-bottom:4px">Symbols &amp; what they can mean</h3><p class="note">Traditional readings from dream lore, matched to your own words. Possibilities, not diagnoses.</p>'+
+  top.map(({s,n})=>'<div class="sym"><div class="t"><b>'+esc(s[0])+'</b><span>'+n+' dream'+(n>1?'s':'')+'</span></div><p>'+esc(s[2])+'</p></div>').join('')+'</div>'}
+let interpBusy=null;
+function paintInterp(d){const el=$('#d-interp');if(!el)return;const I=d.interpretation;const loc=symbolsIn(d);
+ let h='<div class="sh"><h3 class="st">Interpretation</h3><div style="display:flex;gap:6px;flex-wrap:wrap">'+(SMP?'<button class="btn ghost" id="i-clean">'+(d.edited?'Clean up again':'Clean up text')+'</button>':'')+(I&&SMP?'<button class="btn ghost" id="i-go">Read again</button>':'')+'</div></div>';
+ if(interpBusy===d.id)h+='<p class="note">Reading your dream…</p>';
+ else if(I){h+='<p class="ess">'+esc(I.essence)+'</p>'+(I.symbols&&I.symbols.length?'<h4>Symbols</h4><ul>'+I.symbols.map(x=>'<li><b>'+esc(x.symbol)+'</b> — '+esc(x.meaning)+'</li>').join('')+'</ul>':'')+
+  (I.emotions?'<h4>Emotional tone</h4><p>'+esc(I.emotions)+'</p>':'')+(I.reflection&&I.reflection.length?'<h4>To reflect on</h4><ul>'+I.reflection.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>':'')+
+  '<p class="note" style="margin-top:12px">A possible reading by Claude, '+esc(fmtStamp(I.at))+'. Your original dream is unchanged.</p>'}
+ else{h+=loc.length?'<h4 style="margin-top:0">Symbols in this dream</h4><ul>'+loc.slice(0,4).map(s=>'<li><b>'+esc(s[0])+'</b> — '+esc(s[2])+'</li>').join('')+'</ul>':'<p class="note">No familiar symbols found in the text yet.</p>';
+  if(SMP)h+=settings.ai?'<div class="actions"><span class="note" style="margin:0">Get a personal reading of this dream.</span><button class="btn solid" id="i-go">Interpret <i>'+IC.eye+'</i></button></div>'
+   :'<div class="actions"><span class="note" style="margin:0;max-width:44ch">A personal reading sends this dream’s text to Claude. AI processing is off.</span><button class="btn" id="i-go">Allow &amp; interpret</button></div>';}
+ el.innerHTML=h;const b=$('#i-go');if(b)b.addEventListener('click',()=>interpret(d));const cl=$('#i-clean');if(cl)cl.addEventListener('click',()=>cleanUp(d))}
+async function cleanUp(d){
+ if(!SMP||interpBusy)return;
+ if(!settings.ai){const cl=$('#i-clean');if(!cl.dataset.ok){cl.dataset.ok=1;cl.textContent='Sends this dream to Claude — tap again';return}settings.ai=true;LS.set('dr.settings',settings)}
+ if(d.edited&&!confirmReplace(d))return;
+ interpBusy=d.id;paintInterp(d);
+ const src=d.original+(d.later.length?'\n\n'+d.later.map(f=>f.text).join('\n\n'):'');
+ const prompt='Clean up this spoken dream account into a readable narrative. Fix grammar, punctuation and paragraphs, remove filler and false starts, and fold in the later corrections where they belong. Keep it in first person and keep every event, person, place, object and feeling. Do not add, invent, interpret or summarise anything, and keep any uncertainty the dreamer expressed ("I think", "maybe"). Keep non-English words as they are. Reply with only the cleaned text.\n\nDream:\n'+src;
+ try{const r=await SMP(prompt,{modelTier:'default'});const t=(r&&r.text||'').trim();if(!t)throw new Error('empty');d.edited=t;save(d,true);toast('Cleaned-up version is now in “Your dream”. Your original is kept — tap Show original.')}
+ catch(e){const c=e&&e.code;toast(c==='not_granted'?'Clean-up wasn’t allowed.':c==='rate_limited'?'Too many requests right now — try again shortly.':'Couldn’t clean up this dream. Try again.')}
+ interpBusy=null;if(cur.view==='dream'&&cur.id===d.id)renderDetail(d.id);
+}
+function confirmReplace(d){const cl=$('#i-clean');if(cl.dataset.rep)return true;cl.dataset.rep=1;cl.textContent='Replace your edited version? Tap again';return false}
+async function interpret(d){
+ if(!SMP||interpBusy)return;if(!settings.ai){settings.ai=true;LS.set('dr.settings',settings)}
+ interpBusy=d.id;paintInterp(d);
+ const prompt='You are a thoughtful, grounded dream interpreter. Offer possible meanings, never certainties, and never invent details that are not in the dream. Keep any uncertainty the dreamer expressed. No medical or psychological diagnoses.\n\nReturn ONLY JSON: {"essence": one evocative sentence on what the dream may be about, "symbols": up to 4 items [{"symbol": short name, "meaning": one or two sentences tied to how it appeared in this dream}], "emotions": one or two sentences on the emotional tone, "reflection": two short questions the dreamer could ask themselves}.\n\nDream title: '+(d.title||'Untitled')+'\nDream:\n'+(d.edited||d.original)+(d.later.length?'\nRemembered later: '+laterText(d):'')+'\nDreamer tags: '+CATS.map(([k,l])=>d.tags[k].length?l+': '+d.tags[k].join(', '):'').filter(Boolean).join('; ')+'\nLucidity: '+LUC[d.lucidity];
+ try{
+  let v;if(SMP.json)v=await SMP.json(prompt);else{const r=await SMP(prompt);v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+  if(!v||!v.essence)throw new Error('empty');
+  d.interpretation={essence:String(v.essence),symbols:(Array.isArray(v.symbols)?v.symbols:[]).slice(0,4).map(x=>({symbol:String(x.symbol||''),meaning:String(x.meaning||'')})),emotions:String(v.emotions||''),reflection:(Array.isArray(v.reflection)?v.reflection:[]).slice(0,3).map(String),at:new Date().toISOString()};
+  save(d,true);
+ }catch(e){const c=e&&e.code;toast(c==='not_granted'?'Interpretation wasn’t allowed.':c==='rate_limited'?'Too many readings right now — try again shortly.':'Couldn’t interpret this dream. Try again.');}
+ interpBusy=null;if(cur.view==='dream'&&cur.id===d.id)paintInterp(dreams.get(d.id)||d);
+}
+
+/* ---------- ENHANCE & EXTRACT ---------- */
+function scenesHTML(d){const sc=Array.isArray(d.scenes)?d.scenes:[];if(!sc.length)return '';
+ return '<div class="scenes"><h4 class="st" style="font-size:14px;margin:16px 0 6px">Scenes</h4>'+sc.map((x,i)=>'<div class="fr"><small>Scene '+(i+1)+(x.setting?' · '+esc(x.setting):'')+(x.mood?' · '+esc(x.mood):'')+'</small>'+esc(x.action||'')+(x.people&&x.people.length?'<br><span class="note" style="margin:0">With: '+esc(x.people.join(', '))+'</span>':'')+'</div>').join('')+'</div>'}
+let enhBusy=false;
+const ENH={
+ proof:['Proofread','Proofread this spoken dream account into clean, readable text. Fix spelling, grammar and punctuation and break it into paragraphs. Remove filler and verbal tics such as um, uh, like, kind of, sort of, you know, basically, I mean, or something, whatever, and repeated false starts. Keep the dreamer’s own words, order and train of thought otherwise; do not rephrase, shorten, summarise, interpret or add anything. Keep non-English words as they are.'],
+ enhance:['Enhance','Turn this dream account into a polished, digestible first-person story that could be published, in the dreamer’s own voice. Give it a clear flow from scene to scene, fold the later additions in where they belong, and smooth out jumps and filler. Keep every event, person, place, object, animal and feeling in order, and keep the dreamer’s doubts where they matter. You may make the sensory details the dreamer described more vivid, but do not invent new events, people or objects, and do not interpret.']};
+function enhSrc(d){return (d.edited||d.original)+(d.later.length?'\n\nRemembered later:\n'+d.later.map(f=>f.text).join('\n\n'):'')}
+async function enhance(d,mode,btn){
+ if(mode==='visualize'){visPicker(d);return}
+ if(!SMP||enhBusy)return;
+ if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this dream to Claude — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return}settings.ai=true;LS.set('dr.settings',settings)}
+ const out=$('#enh-out');enhBusy=true;$$('#d-vis [data-enh]').forEach(b=>b.disabled=true);
+ out.innerHTML='<p class="note">'+(mode==='extract'?'Finding people, places and things…':'Working on it…')+'</p>';
+ const done=()=>{enhBusy=false;$$('#d-vis [data-enh]').forEach(b=>b.disabled=false)};
+ try{
+  if(mode==='extract'){
+   const prompt='Extract the concrete details from this dream account. Use only what is actually in the text; never invent. Use short names as the dreamer said them (keep non-English words as written). Return ONLY JSON: {"people": [names or short descriptions like "my sister"], "places": [], "objects": [], "animals": [animals and pets], "emotions": [feelings the dreamer had], "themes": [up to 4 short themes], "scenes": [in order, up to 8: {"setting": where, short, "action": one sentence of what happens, "people": [who is there], "mood": one or two words}]}\n\nDream:\n'+enhSrc(d);
+   let v;if(SMP.json)v=await SMP.json(prompt);else{const r=await SMP(prompt);v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+   if(!v)throw new Error('empty');
+   const map={people:'character',places:'location',objects:'object',animals:'animal',emotions:'emotion',themes:'theme'};let added=0;
+   Object.entries(map).forEach(([j,k])=>{(Array.isArray(v[j])?v[j]:[]).slice(0,20).forEach(x=>{x=String(x).trim();if(x&&!d.tags[k].some(y=>y.toLowerCase()===x.toLowerCase())){d.tags[k].push(x);added++}})});
+   d.scenes=(Array.isArray(v.scenes)?v.scenes:[]).slice(0,8).map(x=>({setting:String(x.setting||''),action:String(x.action||''),people:(Array.isArray(x.people)?x.people:[]).map(String),mood:String(x.mood||'')}));
+   save(d,true);done();renderDetail(d.id);toast(added?'Added '+added+' detail'+(added>1?'s':'')+' and '+d.scenes.length+' scenes. Remove any with ×.':'Scenes saved. No new details found.');return;
+  }
+  const [name,inst]=ENH[mode];
+  const r=await SMP(inst+' Reply with only the text.\n\nDream:\n'+enhSrc(d),{modelTier:'default'});const t=(r&&r.text||'').trim();if(!t)throw new Error('empty');
+  out.innerHTML='<div class="preview"><div class="sh" style="margin:12px 0 6px"><h4 class="st" style="font-size:14px">'+name+' · preview</h4></div><div class="orig" style="white-space:pre-wrap">'+esc(t)+'</div><div class="actions"><button class="btn ghost" id="enh-no">Discard</button><button class="btn dark" id="enh-yes">Use this version</button></div></div>';
+  $('#enh-no').addEventListener('click',()=>{out.innerHTML=''});
+  $('#enh-yes').addEventListener('click',()=>{d.edited=t;save(d,true);renderDetail(d.id);toast(name+' version is now “Your dream”. Show original brings your raw words back.')});
+  done();
+ }catch(e){done();const c=e&&e.code;out.innerHTML='';toast(c==='not_granted'?'That wasn’t allowed.':c==='rate_limited'?'Too many requests right now — try again shortly.':'Couldn’t do that just now. Try again.')}
+}
+
+const findRef=n=>CHARS.find(x=>(x.name||'').toLowerCase()===String(n||'').toLowerCase());
+const refImg=c=>c&&c.asset?'/_blob/'+encodeURIComponent(c.asset):null;
+const refDot=n=>{const c=findRef(n),src=refImg(c);return src?'<img class="dot" src="'+src+'" alt="">':''};
+function refChip(n,kind){const c=findRef(n),src=refImg(c);return '<button class="rchip'+(kind==='place'?' place':'')+'" data-refopen="'+esc(n)+'" data-kind="'+kind+'" title="'+(src?'Change photo':'Add a photo')+'"><span class="rph">'+(src?'<img src="'+src+'" alt="">':'＋')+'</span>'+esc(n)+'</button>'}
+function visCardHTML(d){const sc=Array.isArray(d.scenes)?d.scenes:[],has=sc.length>0;
+ const ppl=(d.tags.character||[]),plc=(d.tags.location||[]);
+ let h='<div class="card" id="d-vis"><div class="sh"><h3 class="st">Visions</h3>'+(has&&SMP?'<button class="btn ghost sm" data-enh="extract">Re-extract</button>':'')+'</div>';
+ if(!has){h+='<p class="note">'+(SMP?'Extract the characters and scenes first, then pick one to visualize.':'Turn this dream into an image.')+'</p><div class="chips" style="margin:0">'+(SMP?'<button class="btn dark" data-enh="extract">Extract characters &amp; scenes</button>':'')+(MCP?'<button class="btn'+(SMP?' ghost':' dark')+'" data-vz="-1">Visualize whole dream</button>':'')+'</div><div id="enh-out"></div>'}
+ else{h+='<div id="enh-out"></div>'+((ppl.length||plc.length)?'<div class="cast">'+ppl.map(n=>refChip(n,'character')).join('')+plc.map(n=>refChip(n,'place')).join('')+'</div><p class="note" style="margin:6px 0 12px">Tap a name to add a photo, so images keep their look.</p>':'')+
+  '<p class="note" style="margin:0 0 8px">Pick a scene to visualize</p><div class="sgrid">'+
+  '<div class="scard whole"><small>Whole dream</small><b>'+esc(d.title||'Untitled dream')+'</b><p>'+esc((d.edited||d.original).slice(0,140))+'…</p>'+(MCP?'<button class="btn dark sm" data-vz="-1">Visualize</button>':'')+'</div>'+
+  sc.map((x,i)=>'<div class="scard"><small>Scene '+(i+1)+(x.mood?' · '+esc(x.mood):'')+'</small><b>'+esc(x.setting||'Scene '+(i+1))+'</b><p>'+esc(x.action)+'</p>'+(MCP?'<button class="btn dark sm" data-vz="'+i+'">Visualize</button>':'')+'</div>').join('')+'</div>'}
+ if(!MCP)h+='<p class="note" style="margin-top:10px">Connect an image connector in claude.ai Settings → Connectors to create images.</p>';
+ const imgs=(d.images||[]);if(imgs.length)h+='<h4 class="st" style="font-size:14px;margin:18px 0 8px">Images</h4>'+visionsHTML(d);
+ return h+'</div>'}
+function openModal(html){const m=$('#mdl');$('#mdl-body').innerHTML=html;m.hidden=false;document.body.style.overflow='hidden';return $('#mdl-body')}
+function closeModal(){$('#mdl').hidden=true;$('#mdl-body').innerHTML='';document.body.style.overflow='';if(cur.view==='visions')renderVisions()}
+function openRef(name,kind,cid){let c=cid?CHARS.find(x=>x.id===cid):findRef(name);kind=(c&&c.kind)||kind||'character';
+ const paint=()=>{const src=refImg(c);const b=openModal('<h3 class="st">'+(c?'Edit':'Add')+' '+(kind==='place'?'place':'character')+'</h3>'+
+  '<div class="refbox"><label class="rbig'+(kind==='place'?' place':'')+'">'+(src?'<img src="'+src+'" alt="">':'<span>＋<small>Upload photo</small></span>')+(ASSETS?'<input type="file" accept="image/jpeg,image/png,image/webp" hidden id="rf-file">':'')+'</label>'+
+  '<div class="refside"><label class="f">Name<input class="in" id="rf-name" value="'+esc((c&&c.name)||name||'')+'" placeholder="'+(kind==='place'?'e.g. Mom’s apartment':'e.g. Alex')+'"></label>'+
+  '<div class="seg" role="radiogroup"><button type="button" data-k="character" class="'+(kind!=='place'?'on':'')+'">Person or pet</button><button type="button" data-k="place" class="'+(kind==='place'?'on':'')+'">Place</button></div>'+
+  '<p class="note" style="margin:0">'+(c&&c.ref?'✓ Ready to use in images':src?'Photo saved. Ready to use in images after the next sync.':'Upload a photo to reuse '+(kind==='place'?'this place':'their look')+' in every image.')+'</p>'+
+  (ASSETS?'<label class="btn">'+(src?'Change photo':'Upload photo')+'<input type="file" accept="image/jpeg,image/png,image/webp" hidden id="rf-file2"></label>':'<p class="note">Photo uploads aren’t available in this view.</p>')+'</div></div>'+
+  '<div class="actions">'+(c?'<button class="btn ghost" id="rf-del">Remove</button>':'<span></span>')+'<button class="btn dark" id="rf-done">Done</button></div>');
+  const ensure=()=>{const n=$('#rf-name').value.trim();if(!c){if(!n){toast('Add a name first.');return null}c={id:'c'+Date.now().toString(36),name:n,kind,asset:'',ref:'',at:new Date().toISOString()};CHARS.push(c)}else c.name=n||c.name;c.kind=kind;return c};
+  const up=async f=>{if(!f||!ASSETS)return;if(!ensure())return;try{toast('Uploading photo…');const a=await ASSETS.upload(f);c.asset=a.id;c.ref='';saveChars();paint();if(cur.view==='dream')renderDetail(cur.id)}catch(e){toast(e&&e.code==='unsupported_type'?String(e.message||'That file type isn’t supported.'):'Couldn’t upload that photo. Try again.')}};
+  ['#rf-file','#rf-file2'].forEach(s=>{const f=$(s);if(f)f.addEventListener('change',()=>up(f.files&&f.files[0]))});
+  b.querySelector('.seg').addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(!k)return;kind=k.dataset.k;if(c)c.kind=kind;b.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===k))});
+  $('#rf-done').addEventListener('click',()=>{const n=$('#rf-name').value.trim();if(c){c.name=n||c.name;c.kind=kind;saveChars()}else if(n){ensure();saveChars()}closeModal();if(cur.view==='dream')renderDetail(cur.id)});
+  const del=$('#rf-del');if(del)del.addEventListener('click',()=>arm(del,'Tap again to remove',()=>{CHARS=CHARS.filter(x=>x!==c);saveChars();closeModal();if(cur.view==='dream')renderDetail(cur.id)}));
+  setTimeout(()=>{const n=$('#rf-name');if(n&&!n.value)n.focus()},50)};
+ paint()}
+
+async function aiText(mode,text,btn){
+ if(!SMP)return null;
+ if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this text to Claude — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return null}settings.ai=true;LS.set('dr.settings',settings)}
+ const o=btn.textContent;btn.disabled=true;btn.textContent='Working…';
+ try{const r=await SMP(ENH[mode][1]+' Reply with only the text.\n\nText:\n'+text,{modelTier:'default'});const t=(r&&r.text||'').trim();if(!t)throw new Error('empty');return t}
+ catch(e){const c=e&&e.code;toast(c==='not_granted'?'That wasn’t allowed.':c==='rate_limited'?'Too many requests right now — try again shortly.':'Couldn’t do that just now. Try again.');return null}
+ finally{if(btn.isConnected){btn.disabled=false;btn.textContent=o}}}
+function previewInto(box,mode,t,useLabel,onUse){box.innerHTML='<div class="preview"><h4 class="st" style="font-size:13px;margin:10px 0 6px">'+ENH[mode][0]+' · preview</h4><div class="orig" style="white-space:pre-wrap">'+esc(t)+'</div><div class="actions"><button class="btn ghost sm" data-pv="no">Discard</button><button class="btn dark sm" data-pv="yes">'+useLabel+'</button></div></div>';
+ box.querySelector('[data-pv=no]').addEventListener('click',()=>{box.innerHTML=''});box.querySelector('[data-pv=yes]').addEventListener('click',()=>{box.innerHTML='';onUse(t)})}
+function bindTextAI(d0,id0){const el=$('#detail');el._d=d0;el._id=id0;
+ if(!el._ai){el._ai=1;el.addEventListener('click',async e=>{const b=e.target.closest('[data-ai]');if(!b)return;const d=el._d,id=el._id;if(!d)return;const mode=b.dataset.ai,sc=b.dataset.scope;
+  if(sc==='main'){const t=await aiText(mode,$('#d-edit').value,b);if(t)previewInto($('#d-prev'),mode,t,'Use this version',v=>{d.edited=v;save(d,true);renderDetail(id);toast(ENH[mode][0]+' saved. Show original brings your raw words back.')});return}
+  if(sc==='frag'){const ta=$('#d-frag');if(!ta.value.trim()){toast('Write or speak the detail first.');return}const t=await aiText(mode,ta.value,b);if(t)previewInto($('#d-fprev'),mode,t,'Use this',v=>{if(!ta.dataset.raw)ta.dataset.raw=ta.value;ta.value=v;ta.focus()});return}
+  if(sc&&sc[0]==='l'){const i=+sc.slice(1),f=d.later[i];if(!f)return;const box=b.closest('.lt').querySelector('.lprev');const t=await aiText(mode,f.text,b);if(t)previewInto(box,mode,t,'Use this version',v=>{if(!f.orig)f.orig=f.text;f.text=v;save(d,true);renderDetail(id);toast(ENH[mode][0]+' saved. Show original keeps the first version.')})}})}
+ const d=d0,id=id0;
+ const L=$('#d-later');if(L)L.addEventListener('click',e=>{const b=e.target.closest('[data-la]');if(!b)return;const box=b.closest('.lt'),i=+box.dataset.li,f=d.later[i];if(!f)return;
+  if(b.dataset.la==='edit'){const ta=box.querySelector('textarea'),tx=box.querySelector('.ltx');if(ta.hidden){ta.hidden=false;tx.hidden=true;ta.style.height=ta.scrollHeight+4+'px';ta.focus();b.textContent='Done';b.classList.add('dark')}else{const v=ta.value.trim();if(v&&v!==f.text){if(!f.orig)f.orig=f.text;f.text=v;save(d,true)}renderDetail(id)}}
+  if(b.dataset.la==='orig'){const o=box.querySelector('.lorig');o.hidden=!o.hidden;b.textContent=o.hidden?'Show original':'Hide original'}
+  if(b.dataset.la==='restore')arm(b,'Tap again to restore',()=>{f.text=f.orig;delete f.orig;save(d,true);renderDetail(id)})});
+
+}
+
+/* ---------- VISUALIZE (OpenArt) ---------- */
+let MCP=null,ASSETS=null;const OA='openart';
+let CHARS=(()=>{try{return LS.get('dr.chars',[])||[]}catch(e){return []}})();
+function saveChars(){if(store==='db'&&db)db.doc(base+'/_characters').set({list:JSON.parse(JSON.stringify(CHARS))}).catch(()=>toast('Couldn’t save characters. Try again.'));else LS.set('dr.chars',CHARS);if(cur.view==='visions')renderVisions()}
+function charsHTML(){const grp=(k,t,addId)=>{const L=CHARS.filter(c=>(c.kind||'character')===k);
+  return '<div class="rgroup"><div class="sh"><h4 class="st" style="font-size:15px">'+t+'</h4><button class="btn sm" id="'+addId+'">'+IC.plus+'Add</button></div>'+(L.length?'<div class="rgrid">'+L.map(c=>{const src=refImg(c);return '<button class="ritem'+(k==='place'?' place':'')+'" data-cid="'+esc(c.id)+'"><span class="rph">'+(src?'<img src="'+src+'" alt="">':'＋')+'</span><b>'+esc(c.name||'Unnamed')+'</b><small>'+(c.ref?'✓ Ready':src?'After sync':'Add photo')+'</small></button>'}).join('')+'</div>':'<p class="note" style="margin:0">None yet.</p>')+'</div>'};
+ return '<div class="card chars"><h3 class="st">Characters &amp; places</h3><p class="note">Upload a photo once and reuse it in every image, so people and places keep their look.</p>'+grp('character','Characters','ch-add')+grp('place','Places','pl-add')+'</div>'}
+async function charUpload(c,f){if(!f||!ASSETS)return;try{toast('Uploading photo…');const a=await ASSETS.upload(f);c.asset=a.id;c.ref='';c.at=new Date().toISOString();saveChars();toast('Photo saved. It’s ready for scenes after the next sync.')}catch(e){toast(e&&e.code==='unsupported_type'?String(e.message||'That file type isn’t supported.'):'Couldn’t upload that photo. Try again.')}}
+const VMODELS=[['byte-plus-seedream-5-5','Seedream 5.5',9],['gpt-image-2-5-sunburst','ChatGPT Image 2.5',10],['nano-banana-2','Nano Banana 2',20]];
+const VSTYLE='Dreamlike cinematic illustration, soft lavender and violet haze, luminous, surreal, painterly, gentle film grain';
+const STYLES=[['dreamlike','Dreamlike',VSTYLE],['anime','Anime','Anime illustration, clean cel shading, expressive characters, cinematic anime background art, soft evening light'],['illustrated','Illustrated','Hand-drawn storybook illustration, ink and watercolour on textured paper, soft muted palette'],['game','Game','Video game concept art, stylised characters, detailed environment, dramatic cinematic lighting'],['3d','3D','Stylised 3D render, soft global illumination, rounded expressive characters, animated film look'],['realistic','Realistic','Photorealistic cinematic film still, natural light, 35mm lens, shallow depth of field'],['custom','Custom','']];
+const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
+const vsrc=x=>x&&x.asset?'/_blob/'+encodeURIComponent(x.asset):null;
+function tileHTML(d,x,k,withTitle){const src=vsrc(x);
+ const body=src?'<button class="vt-btn" data-lb="'+k+'" aria-label="View '+esc(x.label||'image')+' full screen"><img src="'+src+'" alt="'+esc((d.title||'Dream')+' — '+(x.label||''))+'" loading="lazy"></button>'
+  :x.status==='pending'?'<div class="vwait">Creating…</div>':x.status==='failed'?'<div class="vwait vfail"><span>'+(/moderation|sensitive/i.test(x.why||'')?'Blocked by the image filter<br><small>Some words in this scene weren’t allowed. Try again with softer wording or another model.</small>':'Didn’t finish<br><small>Something went wrong while creating it.</small>')+'</span>'+(withTitle||!MCP?'':'<button class="btn sm" data-vz="'+(x.scene??-1)+'">Try again</button>')+'</div>'
+  :'<div class="vwait vbring"><span>Created ✓<br><small>Ready, but not in your gallery yet. Tell Claude “sync my visions” to bring it in.</small></span></div>';
+ return '<figure class="vis">'+body+'<figcaption><span>'+(withTitle?'<b>'+esc(d.title||'Untitled dream')+'</b><br>'+esc(fmtShort(d.dreamDate))+(x.label?' · ':''):'')+esc(x.label||'')+'</span>'+(withTitle?'':'<button data-vrm="'+esc(x.historyId||'')+'" aria-label="Remove from this dream">×</button>')+'</figcaption></figure>'}
+let LB=[],lbi=0;
+function openLB(list,i){LB=list;lbi=i;paintLB();$('#lb').hidden=false;document.body.style.overflow='hidden';$('#lb-close').focus()}
+function closeLB(){$('#lb').hidden=true;document.body.style.overflow=''}
+function paintLB(){const [d,x]=LB[lbi]||[];if(!d)return closeLB();
+ $('#lb-img').src=vsrc(x);$('#lb-img').alt=(d.title||'Dream')+' — '+(x.label||'');
+ $('#lb-t').textContent=d.title||'Untitled dream';$('#lb-m').textContent=fmtShort(d.dreamDate)+(x.label?' · '+x.label:'')+(x.model?' · '+((VMODELS.find(m=>m[0]===x.model)||[])[1]||x.model):'');
+ $('#lb-p').textContent=x.prompt||'';$('#lb-n').textContent=(lbi+1)+' / '+LB.length;
+ $('#lb-dream').href='#dream-'+d.id;
+ $('#lb-prev').disabled=lbi<=0;$('#lb-next').disabled=lbi>=LB.length-1}
+function visionsHTML(d){const v=(Array.isArray(d.images)?d.images:[]);if(!v.length)return '';
+ return '<div class="visions"><div class="vgrid">'+v.map((x,k)=>tileHTML(d,x,k,false)).join('')+'</div></div>'}
+async function bringIn(input,d,hid){const f=input.files&&input.files[0];if(!f||!ASSETS)return;
+ const x=(d.images||[]).find(y=>(y.historyId||'')===hid);if(!x)return;
+ try{toast('Adding it to your gallery…');const a=await ASSETS.upload(f);x.asset=a.id;save(d,true);renderAll();toast('Added to Visions.')}catch(e){toast(e&&e.code==='unsupported_type'?String(e.message||'That file type isn’t supported.'):'Couldn’t add that image. Try again.')}}
+
+function visPicker(d,i){const sc=Array.isArray(d.scenes)?d.scenes:[];const x=sc[i];
+ const text=(x?[x.setting,x.action,(x.people||[]).join(' ')].join(' '):(d.edited||d.original)+' '+(d.tags.character||[]).join(' ')+' '+(d.tags.location||[]).join(' ')).toLowerCase();
+ const refs=CHARS.filter(c=>c.ref||c.asset);const chosen=new Set(refs.filter(c=>c.ref&&c.name&&text.includes(c.name.toLowerCase())).map(c=>c.id));
+ const out=openModal('<h3 class="st">Visualize</h3><p class="note" style="margin:2px 0 10px"><b>'+(x?'Scene '+(i+1)+(x.setting?' · '+esc(x.setting):''):'Whole dream')+'</b>'+(x?' — '+esc(x.action):'')+'</p>'+
+  (x?'<label class="f">What happens<textarea class="in" id="v-desc" style="min-height:70px">'+esc(x.action||'')+'</textarea></label>':'')+
+  '<h4 class="st sm">Style</h4><div class="chips vstyles" style="margin:0">'+STYLES.map(([k,n])=>'<button type="button" class="btn'+(k===(d.visKey||'dreamlike')?' on':'')+'" data-sk="'+k+'">'+n+'</button>').join('')+'</div>'+
+  '<input class="in" id="v-style" style="margin-top:8px" placeholder="Describe your own style, e.g. 90s film photo, neon, grainy" value="'+esc(d.visKey==='custom'?(d.visStyle||''):'')+'"'+(d.visKey==='custom'?'':' hidden')+'>'+
+  (refs.length?'<h4 class="st sm">In this image</h4><div class="chips vchars" style="margin:0">'+refs.map(c=>'<button type="button" class="btn vchar'+(chosen.has(c.id)?' on':'')+'" data-ch="'+esc(c.id)+'"'+(c.ref?'':' disabled title="Ready after the next sync"')+'>'+(c.asset?'<img src="'+refImg(c)+'" alt="">':'')+esc(c.name||'Unnamed')+(c.ref?'':' · after sync')+'</button>').join('')+'</div>':'')+
+  '<div class="meta" style="margin-top:12px"><label class="f">Model<select class="in" id="v-model">'+VMODELS.map(([id,n,c])=>'<option value="'+id+'">'+n+' · '+c+' credits</option>').join('')+'</select></label>'+
+  '<label class="f">Shape<select class="in" id="v-ar"><option value="16:9">Wide 16:9</option><option value="1:1">Square</option><option value="9:16">Tall 9:16</option><option value="4:3">4:3</option></select></label></div>'+
+  '<div id="v-msg"></div><div class="actions"><button class="btn ghost" id="v-no">Cancel</button><button class="btn dark" id="v-go">Create image</button></div>');
+ $('#v-no').addEventListener('click',closeModal);
+ let sk=d.visKey||'dreamlike';out.querySelector('.vstyles').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;sk=b.dataset.sk;out.querySelectorAll('[data-sk]').forEach(y=>y.classList.toggle('on',y===b));const c=$('#v-style');c.hidden=sk!=='custom';if(sk==='custom')c.focus()});
+ const vc=out.querySelector('.vchars');if(vc)vc.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||b.disabled)return;chosen.has(b.dataset.ch)?chosen.delete(b.dataset.ch):chosen.add(b.dataset.ch);b.classList.toggle('on')});
+ const styleText=()=>sk==='custom'?($('#v-style').value.trim()||VSTYLE):STYLES.find(y=>y[0]===sk)[2];
+ const go=$('#v-go');const cost=()=>VMODELS.find(m=>m[0]===$('#v-model').value)[2];
+ const lab=()=>{go.textContent='Create image · '+cost()+' credits';delete go.dataset.ok};lab();$('#v-model').addEventListener('change',lab);
+ go.addEventListener('click',()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='Uses '+cost()+' credits — tap again';return}
+  d.visKey=sk;const ds=$('#v-desc');visualize(d,i,styleText(),$('#v-model').value,$('#v-ar').value,sk==='custom'?$('#v-style').value.trim():'',CHARS.filter(c=>chosen.has(c.id)&&c.ref),ds?ds.value.trim():'')});
+}
+function visPrompt(d,i,style){const x=(d.scenes||[])[i];
+ if(x)return style+'. A scene from a dream: '+x.action+(x.setting?' Setting: '+x.setting+'.':'')+(x.people&&x.people.length?' Present: '+x.people.join(', ')+'.':'')+(x.mood?' Mood: '+x.mood+'.':'')+' No text, no captions, no watermark.';
+ return style+'. A single image capturing this dream: '+(d.edited||d.original).replace(/\s+/g,' ').slice(0,1200)+' No text, no captions, no watermark.'}
+function findKey(o,k){if(!o||typeof o!=='object')return;if(o[k]!=null)return o[k];for(const v of Object.values(o)){const r=findKey(v,k);if(r!=null)return r}}
+function findImg(o){let best=null,th=null;(function walk(v,key){if(typeof v==='string'){if(okUrl(v)&&/\.(png|jpe?g|webp)(\?|$)/i.test(v)&&!/uploads/.test(v)){if(/thumb/i.test(key||'')||/thumbnail/.test(v))th=th||v;else best=best||v}}else if(v&&typeof v==='object')for(const [k,x] of Object.entries(v))walk(x,k)})(o);return best?{url:best,thumb:th}:null}
+const mcpMsg=e=>{const c=e&&e.code;return c==='server_not_connected'||c==='selection_required'?'Image creation isn’t connected — check claude.ai Settings → Connectors.':c==='needs_reauth'?'Reconnect your image connector in claude.ai Settings → Connectors.':c==='not_in_manifest'||c==='approval_required'||c==='consent_required'?'Image creation wasn’t allowed for this page.':c==='blocked_by_policy'?'Image creation isn’t available here.':c==='tool_error'?'Couldn’t create it: '+String(e.message||'').slice(0,140):'No answer yet — the image may still appear. Wait a moment before trying again.'};
+async function visualize(d,i,style,model,ar,custom,chars,desc){chars=chars||[];
+ if(!MCP)return;d.visStyle=custom||'';const out=$('#v-msg')||$('#enh-out');
+ const prompt=(chars.length?'Use the reference images to keep how these look: '+chars.map((c,k)=>(c.name||'reference')+' (reference '+(k+1)+(c.kind==='place'?', a place':', keep their face and features')+')').join(', ')+'. ':'')+visPrompt(desc&&i>=0&&d.scenes[i]&&desc!==d.scenes[i].action?Object.assign({},d,{scenes:d.scenes.map((y,k)=>k===i?Object.assign({},y,{action:desc}):y)}):d,i,style);const label=i>=0?'Scene '+(i+1)+((d.scenes[i]||{}).setting?' · '+d.scenes[i].setting:''):'Whole dream';
+ out.innerHTML='<p class="note">Starting your image…</p>';
+ let hid;
+ try{const r=await MCP.callTool(OA,'openart_generate_image',chars.length?{model,mode:'image2image',params:{prompt,aspectRatio:ar,imageCount:1,visualReferences:chars.map(c=>({type:'image',id:c.ref,label:c.name||'Character'}))}}:{model,mode:'text2image',params:{prompt,aspectRatio:ar,imageCount:1}});hid=findKey(r.payload??r,'historyId');if(!hid)throw Object.assign(new Error('no id'),{code:'upstream_error'})}
+ catch(e){out.innerHTML='<p class="note">'+esc(mcpMsg(e))+'</p>';return}
+ d.images=Array.isArray(d.images)?d.images:[];const item={historyId:String(hid),status:'pending',label,prompt,model,scene:i,chars:chars.map(c=>c.name),at:new Date().toISOString()};d.images.unshift(item);save(d,true);
+ closeModal();if(cur.view==='dream'&&cur.id===d.id)renderDetail(d.id);toast('Creating your image — it takes a little while.');
+ pollVision(d,item);
+}
+const polling=new Set();
+async function pollVision(d,item){if(!MCP||polling.has(item.historyId))return;polling.add(item.historyId);
+ try{for(let n=0;n<60;n++){let p;
+   try{p=(await MCP.callTool(OA,'openart_creation_get',{historyId:item.historyId})).payload}catch(e){if(e&&e.retryable){await new Promise(r=>setTimeout(r,5000));continue}throw e}
+   const st=String(findKey(p,'status')||'').toUpperCase();
+   if(st==='COMPLETED'){let im=findImg(p);
+    if(!im){try{const f=(await MCP.callTool(OA,'openart_creation_find',{limit:20,mediaType:'image'})).payload;const hit=(f&&f.items||[]).find(x=>x.historyId===item.historyId);if(hit&&okUrl(hit.url))im={url:hit.url,thumb:okUrl(hit.thumbnailUrl)?hit.thumbnailUrl:null}}catch(e){}}
+    if(im){item.status='done';item.url=im.url;item.thumb=im.thumb||null}else item.status='failed';break}
+   if(st==='FAILED'||st==='CANCELLED'){item.status='failed';item.why=String(findKey(p,'failedCode')||st.toLowerCase());break}
+   const wait=+findKey(p,'pollAfterSeconds')||4;await new Promise(r=>setTimeout(r,Math.min(15,Math.max(2,wait))*1000))}
+ }catch(e){toast(mcpMsg(e))}
+ polling.delete(item.historyId);const cd=dreams.get(d.id)||d;const it=(cd.images||[]).find(x=>x.historyId===item.historyId);if(it&&it!==item)Object.assign(it,item);save(cd,true);
+ if(cur.view==='dream'&&cur.id===d.id)renderDetail(d.id);if(cur.view==='visions')renderVisions();if(item.status==='done')toast('Your dream image is ready.')}
+
+function renderVisions(){$('#chars').innerHTML=charsHTML();const el=$('#vis-all');
+ const all=[];dreams.forEach(d=>(Array.isArray(d.images)?d.images:[]).forEach(x=>all.push([d,x])));
+ all.sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));
+ if(!all.length){el.innerHTML='<div class="card">'+emptyHTML('No visions yet','Open a dream and tap Visualize to turn it, or one of its scenes, into an image.')+'</div>';return}
+ const shown=all.filter(p=>vsrc(p[1]));el._lb=shown;
+ const months={};all.forEach(p=>{const k=p[0].dreamDate.slice(0,7);(months[k]=months[k]||[]).push(p)});
+ el.innerHTML='<p class="note">'+shown.length+' image'+(shown.length===1?'':'s')+' · tap one to view it full screen</p>'+Object.keys(months).sort().reverse().map(k=>{const dt=parseYmd(k+'-01');return '<h3 class="st" style="margin:22px 0 10px">'+MONTHS[dt.getMonth()]+' '+dt.getFullYear()+'</h3><div class="vgrid big">'+months[k].map(([d,x])=>tileHTML(d,x,shown.findIndex(p=>p[1]===x),true)).join('')+'</div>'}).join('');
+ if(MCP)all.filter(p=>p[1].status==='pending').forEach(([d,x])=>pollVision(d,x));
+}
+
+/* ---------- PATTERNS ---------- */
+function counts(){const c={};CATS.forEach(([k])=>c[k]={});dreams.forEach(d=>CATS.forEach(([k])=>{const seen=new Set();d.tags[k].forEach(v=>{const l=v.toLowerCase();if(seen.has(l))return;seen.add(l);(c[k][l]=c[k][l]||{v,n:0}).n++})}));return c}
+const WSTOP=new Set((' '+[...STOP].join(' ')+' about after again also around back because before being could didn didnt dont down even every felt from going gonna have here into just kind know like looked looking maybe more most much never only other over really remember said same seemed some something someone still than them then they thing think thought through very wanted well went were what when where while with would your there their kept were maybe sort though').split(' '));
+const NSTOP=new Set(('I Im Ive Id Oh And So Then But Today Yesterday The It Its We She He They My Like Maybe Dream Also There This That What When Where Why How Who Or If In On At To Of For With As Some Something Someone One Two Three First Second Third Anyway Yeah Yes No Not Now Just Because After Before Until Then Even Still Again Okay Ok Well Um Uh Hey You Your Our Their Her His Me Us A An Is Was Were Be Been Being Do Did Does Had Have Has Will Would Could Should Can Cant Dont Didnt Wasnt Further Down Up Basically Weirdly Officially Coming Same Instead Every Everyone All Of Here Let Lets Date Dreamt Today Instagram IG Telegram FaceTime Discord Uber Lego Legos Guitar Hero AI LA Europe European Russia Russian Ukrainian Ukranian Vietnamese Turkish Asian Mayan Aztec Renaissance Harry Potter Christian Karen Eiffel Tower X-Men Photografie Photogenics Hall Cosmetics Dior Uniqlo Silver Lake New York Milan Belarus Berlin Georgia Tuesday Monday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Mom Mother Aunt Daisy Project Blue Beam Natalie').split(' '));
+function names(list){const c={};list.forEach(d=>{const t=[d.original,d.edited,laterText(d)].join(' ');const seen=new Set();(t.match(/\b[A-Z][a-z]{2,}(?:-[A-Z][a-z]+)?\b/g)||[]).forEach(w=>{if(NSTOP.has(w)||seen.has(w))return;seen.add(w);(c[w]=c[w]||{v:w,n:0}).n++})});return Object.values(c).filter(x=>x.n>1).sort((a,b)=>b.n-a.n)}
+function renderPatterns(){
+ const el=$('#pat');const list=all();
+ if(!list.length){el.innerHTML='<div class="card">'+emptyHTML('Patterns appear as your archive grows','Record a few dreams and the people, places and symbols that repeat will collect here.')+'</div>';return}
+ const c=counts();const luc=list.filter(d=>d.lucidity>0).length;
+ const words={};list.forEach(d=>{const s=new Set((textOf(d)+' '+laterText(d)).toLowerCase().match(/\p{L}{4,}/gu)||[]);s.forEach(w=>{if(!WSTOP.has(w))words[w]=(words[w]||0)+1})});
+ const topW=Object.entries(words).filter(([,n])=>n>2).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const ms=[...new Set(list.map(d=>d.dreamDate.slice(0,7)))].sort();const first=parseYmd(ms[0]+'-01');
+ const months=[];const now=new Date();for(let d=new Date(first);d<=now;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const k=ymd(d).slice(0,7);months.push([MONTHS[d.getMonth()].slice(0,3),list.filter(x=>x.dreamDate.startsWith(k)).length])}
+ const mx=Math.max(1,...months.map(m=>m[1]));
+ const nm=names(list).slice(0,10);
+ const bars=(arr,tot)=>arr.map(([label,n,q])=>'<button class="bar" data-q="'+esc(q||label)+'"><span class="t">'+esc(label)+'<span>'+n+' dream'+(n>1?'s':'')+'</span></span><span class="tr"><i style="width:'+Math.round(n/tot*100)+'%"></i></span></button>').join('');
+ el.innerHTML='<div class="kpis"><div class="card"><div class="big">'+list.length+'</div><p>dreams since '+MONTHS[first.getMonth()]+' '+first.getFullYear()+'</p></div><div class="card"><div class="big">'+luc+'</div><p>where you knew you were dreaming</p></div><div class="card"><div class="big">'+nm.length+'</div><p>names that appear in more than one dream</p></div></div>'+
+ '<div class="pgrid">'+
+ (nm.length?'<div class="card"><h3 class="st" style="margin-bottom:4px">Who and where keeps coming back</h3><p class="note">Names found in your own words, counted by how many dreams they appear in. Tap one to see those dreams.</p>'+bars(nm.map(x=>[x.v,x.n]),list.length)+'</div>':'')+
+ symbolCard(list)+
+ (()=>{const t={};list.forEach(d=>{if(d.type)t[d.type]=(t[d.type]||0)+1});const e=Object.entries(t).sort((a,b)=>b[1]-a[1]);return e.length?'<div class="card"><h3 class="st" style="margin-bottom:4px">Kinds of nights</h3><p class="note">From the dream type you set on each dream.</p>'+bars(e,list.length)+'</div>':''})()+
+ '<div class="card"><h3 class="st" style="margin-bottom:8px">Dreams per month</h3><div class="cols">'+months.map(([l,n])=>'<div><span>'+n+'</span><i style="height:'+Math.max(2,n/mx*100)+'%"></i>'+l+'</div>').join('')+'</div></div>'+
+ CATS.map(([k,l])=>{const top=Object.values(c[k]).filter(x=>x.n>1).sort((a,b)=>b.n-a.n).slice(0,6);return top.length?'<div class="card"><h3 class="st" style="margin-bottom:4px">'+l+' you tagged</h3><p class="note">From the details you added on dream pages.</p>'+bars(top.map(x=>[x.v,x.n]),list.length)+'</div>':''}).join('')+
+ (topW.length?'<div class="card"><h3 class="st" style="margin-bottom:4px">Words that keep returning</h3><p class="note">Counted across your own words.</p>'+bars(topW.map(([w,n])=>[w,n]),list.length)+'</div>':'')+
+ '</div>';
+}
+$('#pat').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#q').value=b.dataset.q;location.hash='dreams'});
+
+/* ---------- PROFILE ---------- */
+function renderProfile(){
+ $('#p-name').value!==settings.name&&document.activeElement!==$('#p-name')&&($('#p-name').value=settings.name);
+ $$('#p-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.mode));
+ $$('#p-dateby button').forEach(b=>b.classList.toggle('on',b.dataset.v===settings.dateBy));
+ $('#p-tz').textContent=(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time')+' — taken from this device. Dates are always shown in your local time.';
+ $('#p-ai').setAttribute('aria-checked',settings.ai?'true':'false');
+ const syn=store==='db';
+ $('#p-store').textContent=syn?'Stored privately under your Claude account and synced across your devices. No one else can read your dreams.':'Saved in this browser only. When this app runs inside Claude while you are signed in, dreams sync privately to your account.';
+ $('#acct').textContent=(syn?'Signed in through Claude. ':'')+dreams.size+' dream'+(dreams.size===1?'':'s')+' in your archive. Nothing is public, and nothing is shared.';
+}
+function setSettings(p){Object.assign(settings,p);LS.set('dr.settings',settings);document.body.classList.toggle('daylight',settings.mode==='day');renderAll()}
+$('#p-name').addEventListener('input',e=>{settings.name=e.target.value.trim();LS.set('dr.settings',settings);renderHome()});
+$('#p-mode').addEventListener('click',e=>{const b=e.target.closest('button');b&&setSettings({mode:b.dataset.v})});
+$('#p-dateby').addEventListener('click',e=>{const b=e.target.closest('button');b&&setSettings({dateBy:b.dataset.v})});
+$('#p-ai').addEventListener('click',()=>setSettings({ai:!settings.ai}));
+$('#p-del').addEventListener('click',e=>arm(e.currentTarget,'Tap again — delete everything',()=>{[...dreams.keys()].forEach(removeDream);toast('All dreams deleted')}));
+function toMd(){return all().reverse().map(d=>'# '+(d.title||'Untitled dream')+'\nDream date: '+d.dreamDate+'\nRecorded: '+d.recordedAt+(d.lucidity?'\nLucidity: '+LUC[d.lucidity]:'')+(d.type?'\nType: '+d.type:'')+CATS.map(([k,l])=>d.tags[k].length?'\n'+l+': '+d.tags[k].join(', '):'').join('')+'\n\n## Original\n'+d.original+(d.later.length?'\n\n## Added later\n'+d.later.map(f=>f.text).join('\n\n'):'')+(d.edited?'\n\n## Edited\n'+d.edited:'')).join('\n\n---\n\n')}
+function exportData(kind){
+ const data=kind==='json'?JSON.stringify({app:'DREAMRITE',version:1,exportedAt:new Date().toISOString(),dreams:all()},null,2):toMd();
+ const name='dreamrite-'+ymd(new Date())+(kind==='json'?'.json':'.md');
+ if(DL){DL.save({filename:name,data}).then(()=>toast('Exported '+name)).catch(()=>showCopy(data));return}
+ showCopy(data);
+}
+function showCopy(data){const m=$('#modal');m.innerHTML='<div class="card"><div class="sh"><h3 class="st">Your export</h3><button class="btn" id="m-x">Close</button></div><textarea class="in" readonly id="m-t"></textarea><div class="actions"><span class="note" style="margin:0">Copy and keep it somewhere safe.</span><button class="btn solid" id="m-c">Copy <i>'+IC.plus+'</i></button></div></div>';
+ $('#m-t').value=data;m.hidden=false;$('#m-x').onclick=()=>m.hidden=true;$('#m-c').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('Copied'),()=>{$('#m-t').select();toast('Select all and copy')})}
+$('#x-json').addEventListener('click',()=>exportData('json'));$('#x-md').addEventListener('click',()=>exportData('md'));
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.target.hidden=true});
+
+/* ---------- cleanup: sample dreams are never kept ---------- */
+function purgeExamples(map,remote){let n=0;[...map.values()].forEach(d=>{if(d.example){map.delete(d.id);n++;if(remote&&db)db.doc(base+'/'+d.id).delete().catch(()=>{})}});return n}
+
+/* ---------- routing ---------- */
+let cur={view:'home',id:null};
+function renderView(){const v=cur.view;if(v==='home')renderHome();if(v==='calendar')renderCalendar();if(v==='dreams')renderDreams();if(v==='patterns')renderPatterns();if(v==='visions')renderVisions();if(v==='profile')renderProfile();if(v==='dream')renderDetail(cur.id)}
+function renderAll(){const a=document.activeElement;const typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);
+ renderHome();if(cur.view==='dream'&&typing)return;if(cur.view==='dreams'&&typing&&a.id==='q'){search();return}if(cur.view!=='home')renderView()}
+function route(){let h=decodeURIComponent(location.hash.slice(1))||'home';let view=h,id=null;if(h.startsWith('dream-')){view='dream';id=h.slice(6)}
+ if(!['home','calendar','dreams','patterns','visions','profile','dream'].includes(view))view='home';
+ cur={view,id};$$('.view').forEach(s=>s.hidden=s.id!=='v-'+view);
+ $$('.nav a').forEach(a=>{const on=a.dataset.v===(view==='dream'?'dreams':view);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ renderView();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- boot ---------- */
+document.body.classList.toggle('daylight',settings.mode==='day');
+$('#stars').innerHTML=Array.from({length:22},()=>'<i style="left:'+(Math.random()*100).toFixed(1)+'%;top:'+(40+Math.random()*80).toFixed(1)+'%;animation-duration:'+(40+Math.random()*60).toFixed(0)+'s;animation-delay:-'+(Math.random()*60).toFixed(0)+'s;opacity:'+(.15+Math.random()*.4).toFixed(2)+'"></i>').join('');
+const dr=LS.get('dr.draft',null);
+if(dr&&(dr.frags&&dr.frags.length||dr.cur||dr.text)){rec=Object.assign(blank(),dr);rec.status='review';capturing=false;
+ $('#recovertxt').textContent='Recovered an unfinished dream from '+fmtStamp(dr.savedAt||dr.recordedAt)+'. Nothing was lost.';$('#recover').hidden=false;finishToReview()}
+paint();route();setStore();
+$('#chars').addEventListener('click',e=>{if(e.target.closest('#ch-add')){openRef('','character');return}if(e.target.closest('#pl-add')){openRef('','place');return}const it=e.target.closest('[data-cid]');if(it)openRef('','',it.dataset.cid)});
+$('#vis-all').addEventListener('click',e=>{const l=e.target.closest('[data-lb]');if(l){const el=$('#vis-all');openLB(el._lb||[],+l.dataset.lb)}});
+$('#vis-all').addEventListener('change',e=>{const inp=e.target.closest('[data-bring]');if(!inp)return;const [id,h]=inp.dataset.bring.split('|');const d=dreams.get(id);if(d)bringIn(inp,d,h)});
+$('#lb-close').addEventListener('click',closeLB);
+$('#mdl-x').addEventListener('click',closeModal);$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)closeModal()});$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')closeLB()});
+$('#lb-prev').addEventListener('click',()=>{if(lbi>0){lbi--;paintLB()}});$('#lb-next').addEventListener('click',()=>{if(lbi<LB.length-1){lbi++;paintLB()}});
+$('#lb-dream').addEventListener('click',closeLB);
+document.addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft'&&lbi>0){lbi--;paintLB()}if(e.key==='ArrowRight'&&lbi<LB.length-1){lbi++;paintLB()}});
+if(C&&C.use){
+ C.use('dictation').then(initDict,()=>initDict(null));
+ C.use('downloads').then(x=>DL=x,()=>{});
+ C.use('sample').then(x=>{SMP=x;if(cur.view==='dream')renderDetail(cur.id)},()=>{});
+ C.use('mcp').then(x=>{MCP=x;if(x&&cur.view==='dream')renderDetail(cur.id)},()=>{});
+ C.use('assets').then(x=>{ASSETS=x;if(x&&(cur.view==='dream'||cur.view==='visions'))renderView()},()=>{});
+ connect();
+} else {initDict(window.webDict?window.webDict():null)}
+}
+</script>
+<script src="standalone.js"></script>
+</body>
+</html>
