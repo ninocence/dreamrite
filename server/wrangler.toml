@@ -1,0 +1,15 @@
+name = "dreamrite-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://ninocence.github.io,http://127.0.0.1:8080"
+TEXT_MODEL = "deepseek/deepseek-v4-flash"
+TEXT_PER_DAY = "60"
+IMAGES_PER_DAY = "10"
+
+# Daily counters. Create with: npx wrangler kv namespace create LIMITS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "REPLACE_WITH_KV_ID"

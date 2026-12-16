@@ -40,3 +40,31 @@ Then open http://localhost:8080
 - Database, so journals sync across devices and the admin panel covers everyone.
 - A small server that holds the Anthropic and image keys for Proofread, Enhance, Interpret and Visualize.
 - Feedback button, image credit limits per account, opt-in dream sharing.
+
+## AI server (`server/`)
+
+A small Cloudflare Worker that runs the AI features for friends, paid with one
+fal.ai key that never appears in the website.
+
+- **Text** (Proofread, Enhance, Interpret, Extract): DeepSeek V4 Flash through
+  fal's OpenRouter endpoint (~$0.0005 a tap). Change `TEXT_MODEL` in
+  `server/wrangler.toml` to swap models (e.g. `qwen/qwen3.7-flash`).
+- **Images** (Visualize): Z-Image Turbo (~$0.005) or FLUX Schnell (~$0.003).
+- Friends enter an **invite code** once. Each code gets a daily limit
+  (`TEXT_PER_DAY`, `IMAGES_PER_DAY`). Only daily counters are stored, never dreams.
+- Only the site addresses in `ALLOWED_ORIGINS` can call it.
+
+Set up (once):
+
+```bash
+cd server
+npx wrangler login
+npx wrangler kv namespace create LIMITS   # paste the id into wrangler.toml
+npx wrangler secret put FAL_KEY           # paste your fal key when asked
+npx wrangler secret put INVITE_CODES      # e.g. luna-7k2,orbit-91x
+npx wrangler deploy
+```
+
+Then put the address it prints into `AI_SERVER` in `config.js`.
+
+Note: images are shown from fal's file links, which may expire after some time.

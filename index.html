@@ -527,7 +527,7 @@ body.daylight .lum{background:var(--deep);box-shadow:0 0 8px rgba(93,97,148,.6)}
    <div class="card">
     <h3 class="st" style="margin-bottom:6px">Privacy &amp; data</h3>
     <div class="set"><div><b>Storage</b><p id="p-store"></p></div></div>
-    <div class="set"><div><b>AI processing</b><p>Off by default. When on, tapping Interpret or Clean up text on a dream sends that dream's text to Claude for a reading. Nothing is sent otherwise, and dream content is never used for training.</p></div><button class="sw" id="p-ai" role="switch" aria-checked="false" aria-label="Allow AI processing"></button></div>
+    <div class="set"><div><b>AI processing</b><p>Off by default. When on, tapping Interpret or Clean up text on a dream sends that dream's text to the AI for a reading. Nothing is sent otherwise, and dream content is never used for training.</p></div><button class="sw" id="p-ai" role="switch" aria-checked="false" aria-label="Allow AI processing"></button></div>
     <div class="set"><div><b>Audio retention</b><p>Transcripts only. Audio is not recorded or stored in this version.</p></div></div>
     <div class="set"><div><b>Export</b><p>Everything you've recorded, including original transcriptions.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-json">JSON</button><button class="btn" id="x-md">Text</button></div></div>
     <div class="set"><div><b>Delete all dreams</b><p>Permanently removes every entry. This can't be undone — export first.</p></div><button class="btn warn" id="p-del">Delete all</button></div>
@@ -576,7 +576,7 @@ let settings=Object.assign({name:'',mode:'night',dateBy:'wake',ai:false},LS.get(
 const norm=d=>{d.tags=d.tags||{};CATS.forEach(([k])=>{if(!Array.isArray(d.tags[k]))d.tags[k]=[]});d.fragments=Array.isArray(d.fragments)?d.fragments:[];d.later=Array.isArray(d.later)?d.later:[];d.lucidity=+d.lucidity||0;d.title=d.title||'';d.edited=d.edited||'';d.original=d.original||'';d.location=d.location||'';d.type=d.type||'';d.tags.tag=d.tags.tag.filter(t=>t!=='Date estimated');return d};
 let dreams=new Map((LS.get('dr.dreams',[])||[]).filter(d=>d&&!d.example).map(d=>[d.id,norm(d)]));
 let store='local', db=null, base='', DICT=null, DL=null, SMP=null;
-const C=window.claude;
+const C=window.claude;const AIN=C?'Claude':'the AI';
 
 /* ---------- persistence ---------- */
 const chains={};
@@ -998,14 +998,14 @@ function paintInterp(d){const el=$('#d-interp');if(!el)return;const I=d.interpre
  if(interpBusy===d.id)h+='<p class="note">Reading your dream…</p>';
  else if(I){h+='<p class="ess">'+esc(I.essence)+'</p>'+(I.symbols&&I.symbols.length?'<h4>Symbols</h4><ul>'+I.symbols.map(x=>'<li><b>'+esc(x.symbol)+'</b> — '+esc(x.meaning)+'</li>').join('')+'</ul>':'')+
   (I.emotions?'<h4>Emotional tone</h4><p>'+esc(I.emotions)+'</p>':'')+(I.reflection&&I.reflection.length?'<h4>To reflect on</h4><ul>'+I.reflection.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>':'')+
-  '<p class="note" style="margin-top:12px">A possible reading by Claude, '+esc(fmtStamp(I.at))+'. Your original dream is unchanged.</p>'}
+  '<p class="note" style="margin-top:12px">A possible reading by '+AIN+', '+esc(fmtStamp(I.at))+'. Your original dream is unchanged.</p>'}
  else{h+=loc.length?'<h4 style="margin-top:0">Symbols in this dream</h4><ul>'+loc.slice(0,4).map(s=>'<li><b>'+esc(s[0])+'</b> — '+esc(s[2])+'</li>').join('')+'</ul>':'<p class="note">No familiar symbols found in the text yet.</p>';
   if(SMP)h+=settings.ai?'<div class="actions"><span class="note" style="margin:0">Get a personal reading of this dream.</span><button class="btn solid" id="i-go">Interpret <i>'+IC.eye+'</i></button></div>'
-   :'<div class="actions"><span class="note" style="margin:0;max-width:44ch">A personal reading sends this dream’s text to Claude. AI processing is off.</span><button class="btn" id="i-go">Allow &amp; interpret</button></div>';}
+   :'<div class="actions"><span class="note" style="margin:0;max-width:44ch">A personal reading sends this dream’s text to '+AIN+'. AI processing is off.</span><button class="btn" id="i-go">Allow &amp; interpret</button></div>';}
  el.innerHTML=h;const b=$('#i-go');if(b)b.addEventListener('click',()=>interpret(d));const cl=$('#i-clean');if(cl)cl.addEventListener('click',()=>cleanUp(d))}
 async function cleanUp(d){
  if(!SMP||interpBusy)return;
- if(!settings.ai){const cl=$('#i-clean');if(!cl.dataset.ok){cl.dataset.ok=1;cl.textContent='Sends this dream to Claude — tap again';return}settings.ai=true;LS.set('dr.settings',settings)}
+ if(!settings.ai){const cl=$('#i-clean');if(!cl.dataset.ok){cl.dataset.ok=1;cl.textContent='Sends this dream to '+AIN+' — tap again';return}settings.ai=true;LS.set('dr.settings',settings)}
  if(d.edited&&!confirmReplace(d))return;
  interpBusy=d.id;paintInterp(d);
  const src=d.original+(d.later.length?'\n\n'+d.later.map(f=>f.text).join('\n\n'):'');
@@ -1039,7 +1039,7 @@ function enhSrc(d){return (d.edited||d.original)+(d.later.length?'\n\nRemembered
 async function enhance(d,mode,btn){
  if(mode==='visualize'){visPicker(d);return}
  if(!SMP||enhBusy)return;
- if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this dream to Claude — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return}settings.ai=true;LS.set('dr.settings',settings)}
+ if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this dream to '+AIN+' — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return}settings.ai=true;LS.set('dr.settings',settings)}
  const out=$('#enh-out');enhBusy=true;$$('#d-vis [data-enh]').forEach(b=>b.disabled=true);
  out.innerHTML='<p class="note">'+(mode==='extract'?'Finding people, places and things…':'Working on it…')+'</p>';
  const done=()=>{enhBusy=false;$$('#d-vis [data-enh]').forEach(b=>b.disabled=false)};
@@ -1098,7 +1098,7 @@ function openRef(name,kind,cid){let c=cid?CHARS.find(x=>x.id===cid):findRef(name
 
 async function aiText(mode,text,btn){
  if(!SMP)return null;
- if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this text to Claude — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return null}settings.ai=true;LS.set('dr.settings',settings)}
+ if(!settings.ai){if(!btn.dataset.ok){btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Sends this text to '+AIN+' — tap again';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},4000);return null}settings.ai=true;LS.set('dr.settings',settings)}
  const o=btn.textContent;btn.disabled=true;btn.textContent='Working…';
  try{const r=await SMP(ENH[mode][1]+' Reply with only the text.\n\nText:\n'+text,{modelTier:'default'});const t=(r&&r.text||'').trim();if(!t)throw new Error('empty');return t}
  catch(e){const c=e&&e.code;toast(c==='not_granted'?'That wasn’t allowed.':c==='rate_limited'?'Too many requests right now — try again shortly.':'Couldn’t do that just now. Try again.');return null}
@@ -1130,7 +1130,7 @@ const VMODELS=[['byte-plus-seedream-5-5','Seedream 5.5',9],['gpt-image-2-5-sunbu
 const VSTYLE='Dreamlike cinematic illustration, soft lavender and violet haze, luminous, surreal, painterly, gentle film grain';
 const STYLES=[['dreamlike','Dreamlike',VSTYLE],['anime','Anime','Anime illustration, clean cel shading, expressive characters, cinematic anime background art, soft evening light'],['illustrated','Illustrated','Hand-drawn storybook illustration, ink and watercolour on textured paper, soft muted palette'],['game','Game','Video game concept art, stylised characters, detailed environment, dramatic cinematic lighting'],['3d','3D','Stylised 3D render, soft global illumination, rounded expressive characters, animated film look'],['realistic','Realistic','Photorealistic cinematic film still, natural light, 35mm lens, shallow depth of field'],['custom','Custom','']];
 const okUrl=u=>typeof u==='string'&&/^https:\/\//.test(u);
-const vsrc=x=>x&&x.asset?'/_blob/'+encodeURIComponent(x.asset):null;
+const vsrc=x=>x&&x.asset?'/_blob/'+encodeURIComponent(x.asset):(!C&&x&&okUrl(x.url)?x.url:null);
 function tileHTML(d,x,k,withTitle){const src=vsrc(x);
  const body=src?'<button class="vt-btn" data-lb="'+k+'" aria-label="View '+esc(x.label||'image')+' full screen"><img src="'+src+'" alt="'+esc((d.title||'Dream')+' — '+(x.label||''))+'" loading="lazy"></button>'
   :x.status==='pending'?'<div class="vwait">Creating…</div>':x.status==='failed'?'<div class="vwait vfail"><span>'+(/moderation|sensitive/i.test(x.why||'')?'Blocked by the image filter<br><small>Some words in this scene weren’t allowed. Try again with softer wording or another model.</small>':'Didn’t finish<br><small>Something went wrong while creating it.</small>')+'</span>'+(withTitle||!MCP?'':'<button class="btn sm" data-vz="'+(x.scene??-1)+'">Try again</button>')+'</div>'
@@ -1159,7 +1159,7 @@ function visPicker(d,i){const sc=Array.isArray(d.scenes)?d.scenes:[];const x=sc[
   '<h4 class="st sm">Style</h4><div class="chips vstyles" style="margin:0">'+STYLES.map(([k,n])=>'<button type="button" class="btn'+(k===(d.visKey||'dreamlike')?' on':'')+'" data-sk="'+k+'">'+n+'</button>').join('')+'</div>'+
   '<input class="in" id="v-style" style="margin-top:8px" placeholder="Describe your own style, e.g. 90s film photo, neon, grainy" value="'+esc(d.visKey==='custom'?(d.visStyle||''):'')+'"'+(d.visKey==='custom'?'':' hidden')+'>'+
   (refs.length?'<h4 class="st sm">In this image</h4><div class="chips vchars" style="margin:0">'+refs.map(c=>'<button type="button" class="btn vchar'+(chosen.has(c.id)?' on':'')+'" data-ch="'+esc(c.id)+'"'+(c.ref?'':' disabled title="Ready after the next sync"')+'>'+(c.asset?'<img src="'+refImg(c)+'" alt="">':'')+esc(c.name||'Unnamed')+(c.ref?'':' · after sync')+'</button>').join('')+'</div>':'')+
-  '<div class="meta" style="margin-top:12px"><label class="f">Model<select class="in" id="v-model">'+VMODELS.map(([id,n,c])=>'<option value="'+id+'">'+n+' · '+c+' credits</option>').join('')+'</select></label>'+
+  '<div class="meta" style="margin-top:12px"><label class="f">Model<select class="in" id="v-model">'+VMODELS.map(([id,n,c])=>'<option value="'+id+'">'+n+' · '+c+' credit'+(c===1?'':'s')+'</option>').join('')+'</select></label>'+
   '<label class="f">Shape<select class="in" id="v-ar"><option value="16:9">Wide 16:9</option><option value="1:1">Square</option><option value="9:16">Tall 9:16</option><option value="4:3">4:3</option></select></label></div>'+
   '<div id="v-msg"></div><div class="actions"><button class="btn ghost" id="v-no">Cancel</button><button class="btn dark" id="v-go">Create image</button></div>');
  $('#v-no').addEventListener('click',closeModal);
@@ -1167,8 +1167,8 @@ function visPicker(d,i){const sc=Array.isArray(d.scenes)?d.scenes:[];const x=sc[
  const vc=out.querySelector('.vchars');if(vc)vc.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b||b.disabled)return;chosen.has(b.dataset.ch)?chosen.delete(b.dataset.ch):chosen.add(b.dataset.ch);b.classList.toggle('on')});
  const styleText=()=>sk==='custom'?($('#v-style').value.trim()||VSTYLE):STYLES.find(y=>y[0]===sk)[2];
  const go=$('#v-go');const cost=()=>VMODELS.find(m=>m[0]===$('#v-model').value)[2];
- const lab=()=>{go.textContent='Create image · '+cost()+' credits';delete go.dataset.ok};lab();$('#v-model').addEventListener('change',lab);
- go.addEventListener('click',()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='Uses '+cost()+' credits — tap again';return}
+ const lab=()=>{go.textContent='Create image · '+cost()+' credit'+(cost()===1?'':'s');delete go.dataset.ok};lab();$('#v-model').addEventListener('change',lab);
+ go.addEventListener('click',()=>{if(!go.dataset.ok){go.dataset.ok=1;go.textContent='Uses '+cost()+' credit'+(cost()===1?'':'s')+' — tap again';return}
   d.visKey=sk;const ds=$('#v-desc');visualize(d,i,styleText(),$('#v-model').value,$('#v-ar').value,sk==='custom'?$('#v-style').value.trim():'',CHARS.filter(c=>chosen.has(c.id)&&c.ref),ds?ds.value.trim():'')});
 }
 function visPrompt(d,i,style){const x=(d.scenes||[])[i];
@@ -1248,7 +1248,7 @@ function renderProfile(){
  $('#p-tz').textContent=(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local time')+' — taken from this device. Dates are always shown in your local time.';
  $('#p-ai').setAttribute('aria-checked',settings.ai?'true':'false');
  const syn=store==='db';
- $('#p-store').textContent=syn?'Stored privately under your Claude account and synced across your devices. No one else can read your dreams.':'Saved in this browser only. When this app runs inside Claude while you are signed in, dreams sync privately to your account.';
+ $('#p-store').textContent=syn?'Stored privately under your Claude account and synced across your devices. No one else can read your dreams.':(C?'Saved in this browser only. When this app runs inside Claude while you are signed in, dreams sync privately to your account.':'Saved in this browser only.');
  $('#acct').textContent=(syn?'Signed in through Claude. ':'')+dreams.size+' dream'+(dreams.size===1?'':'s')+' in your archive. Nothing is public, and nothing is shared.';
 }
 function setSettings(p){Object.assign(settings,p);LS.set('dr.settings',settings);document.body.classList.toggle('daylight',settings.mode==='day');renderAll()}
@@ -1307,7 +1307,8 @@ if(C&&C.use){
  C.use('mcp').then(x=>{MCP=x;if(x&&cur.view==='dream')renderDetail(cur.id)},()=>{});
  C.use('assets').then(x=>{ASSETS=x;if(x&&(cur.view==='dream'||cur.view==='visions'))renderView()},()=>{});
  connect();
-} else {initDict(window.webDict?window.webDict():null)}
+} else {initDict(window.webDict?window.webDict():null);
+ window.DR_AI={models:VMODELS,toast,set(s,m){SMP=s;MCP=m;if(cur.view==='dream')renderDetail(cur.id)}}}
 }
 </script>
 <script src="standalone.js"></script>

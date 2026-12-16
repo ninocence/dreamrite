@@ -11,5 +11,9 @@ window.DREAMRITE_CONFIG = {
   ADMIN_EMAILS: [],
 
   // Let people try the app without signing in (saved on their device only).
-  ALLOW_GUEST: true
+  ALLOW_GUEST: true,
+
+  // Address of your DREAMRITE AI server (the Cloudflare Worker in /server),
+  // e.g. "https://dreamrite-ai.yourname.workers.dev". Empty = AI buttons hidden.
+  AI_SERVER: ""
 };
