@@ -1262,6 +1262,7 @@ function exportData(kind){
  const data=kind==='json'?JSON.stringify({app:'DREAMRITE',version:1,exportedAt:new Date().toISOString(),dreams:all()},null,2):toMd();
  const name='dreamrite-'+ymd(new Date())+(kind==='json'?'.json':'.md');
  if(DL){DL.save({filename:name,data}).then(()=>toast('Exported '+name)).catch(()=>showCopy(data));return}
+ if(!C){try{const u=URL.createObjectURL(new Blob([data],{type:kind==='json'?'application/json':'text/markdown'}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Saved '+name+' to your downloads');return}catch(e){}}
  showCopy(data);
 }
 function showCopy(data){const m=$('#modal');m.innerHTML='<div class="card"><div class="sh"><h3 class="st">Your export</h3><button class="btn" id="m-x">Close</button></div><textarea class="in" readonly id="m-t"></textarea><div class="actions"><span class="note" style="margin:0">Copy and keep it somewhere safe.</span><button class="btn solid" id="m-c">Copy <i>'+IC.plus+'</i></button></div></div>';
